@@ -1,13 +1,13 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useState, type KeyboardEvent, type ReactNode } from 'react';
 import './Autocomplete.css';
 
 interface AutocompleteProps {
   id: string;
   label: string;
   value: string;
-  /** Ввод текста: родитель подбирает подсказки (сейчас из списка, на этапе 4 — запросом к API) */
+
   onInputChange: (value: string) => void;
-  /** Выбор подсказки */
+
   onSelect: (option: string) => void;
   options: readonly string[];
   placeholder?: string;
@@ -16,19 +16,25 @@ interface AutocompleteProps {
   className?: string;
   children?: ReactNode;
 }
+export function Autocomplete({
+  id,
+  label,
+  value,
+  onInputChange,
+  onSelect,
+  options,
+  placeholder,
+  invalid,
+  describedBy,
+  className = '',
+  children,
+}: AutocompleteProps) {
 
-/**
- * Поле с подсказками по шаблону combobox из WAI-ARIA: стрелки двигают по списку,
- * Enter выбирает, Escape закрывает. Как в макете, первая подходящая подсказка
- * дописывается в поле серым; Tab или стрелка вправо её принимают.
- */
-export function Autocomplete(props: AutocompleteProps) {
-  const { id, label, value, onInputChange, onSelect, options, placeholder, invalid, describedBy } =
-    props;
+
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const listId = useId();
   const visible = open && options.length > 0;
+  const listId = `${id}-list`;
   const [first] = options;
   const ghost =
     value && first && first.toLowerCase().startsWith(value.toLowerCase()) && first !== value
@@ -46,75 +52,83 @@ export function Autocomplete(props: AutocompleteProps) {
       event.preventDefault();
       setOpen(true);
       setActive((index) => Math.min(index + 1, options.length - 1));
-    } else if (event.key === 'ArrowUp') {
+      return;
+    }
+
+    if (event.key === 'ArrowUp') {
       event.preventDefault();
       setActive((index) => Math.max(index - 1, 0));
-    } else if (event.key === 'Enter' && visible && active >= 0) {
+      return;
+    }
+
+    if (event.key === 'Enter' && visible && active >= 0) {
       event.preventDefault();
-      const option = options[active];
-      if (option) choose(option);
-    } else if (event.key === 'Escape') {
+      const selected = options[active];
+      if (selected) choose(selected);
+      return;
+    }
+
+    if (event.key === 'Escape') {
       setOpen(false);
-    } else if ((event.key === 'Tab' || event.key === 'ArrowRight') && ghost && first) {
-      // Принять подсказку; Tab при этом не уводит фокус, чтобы было видно результат
+      return;
+    }
+
+    if ((event.key === 'Tab' || event.key === 'ArrowRight') && ghost && first) {
       event.preventDefault();
       choose(first);
     }
   };
 
-  return (
-    <div className={`autocomplete ${props.className ?? ''}`}>
-      <label className="visually-hidden" htmlFor={id}>
-        {label}
-      </label>
-      <div className="autocomplete__control">
-        {ghost && (
-          <span className="autocomplete__ghost" aria-hidden="true">
-            <span className="autocomplete__typed">{value}</span>
-            {ghost}
-          </span>
-        )}
-        <input
-          className="autocomplete__input"
-          id={id}
-          type="text"
-          role="combobox"
-          autoComplete="off"
-          spellCheck={false}
-          placeholder={placeholder}
-          value={value}
-          aria-expanded={visible}
-          aria-controls={listId}
-          aria-autocomplete="both"
-          aria-activedescendant={visible && active >= 0 ? `${listId}-${active}` : undefined}
-          aria-invalid={invalid || undefined}
-          aria-describedby={describedBy}
-          onChange={(event) => {
-            onInputChange(event.target.value);
-            setOpen(true);
-            setActive(-1);
-          }}
-          onFocus={() => setOpen(true)}
-          onBlur={() => setOpen(false)}
-          onKeyDown={handleKeyDown}
-        />
-        {props.children}
-      </div>
+return (
+  <div className={`autocomplete ${className}`}>
+    <label className="visually-hidden" htmlFor={id}>
+      {label}
+    </label>
+    <div className="autocomplete__control">
+      {ghost && (
+        <span className="autocomplete__ghost" aria-hidden="true">
+          <span className="autocomplete__typed">{value}</span>
+          {ghost}
+        </span>
+      )}
+      <input
+        className="autocomplete__input"
+        id={id}
+        type="text"
+        role="combobox"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={placeholder}
+        value={value}
+        aria-expanded={visible}
+        aria-controls={listId}
+        aria-invalid={invalid || undefined}
+        aria-describedby={describedBy}
+        onChange={(event) => {
+          onInputChange(event.target.value);
+          setOpen(true);
+          setActive(-1);
+        }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onKeyDown={handleKeyDown}
+      />
+      {children}
+    </div>
+    {visible && (
       <ul
         className="autocomplete__list"
-        id={listId}
         role="listbox"
         aria-label={label}
-        hidden={!visible}
+        id={listId}
       >
         {options.map((option, index) => (
           <li
             key={option}
-            id={`${listId}-${index}`}
             className={`autocomplete__option${index === active ? ' autocomplete__option_active' : ''}`}
             role="option"
             aria-selected={index === active}
-            // mousedown, а не click: иначе поле теряет фокус и список закрывается раньше выбора
+
             onMouseDown={(event) => {
               event.preventDefault();
               choose(option);
@@ -124,6 +138,7 @@ export function Autocomplete(props: AutocompleteProps) {
           </li>
         ))}
       </ul>
-    </div>
-  );
+    )}
+  </div>
+)
 }
