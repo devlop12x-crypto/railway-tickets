@@ -29,22 +29,22 @@
   right: -8px;
   z-index: 20;
   min-width: 140px;
-  margin: 0;
   padding: 4px 0;
   list-style: none;
-  background: var(--color-white);
   border-radius: 3px;
   box-shadow: 0 4px 4px rgb(0 0 0 / 25%);
 }
 
-.inline-select__list:focus-visible {
-  outline: 2px solid var(--color-accent);
-}
-
 .inline-select__option {
+  display: block;
+  width: 100%;
   padding: 6px 12px;
+  font-family: inherit;
   font-size: 16px;
+  text-align: left;
   color: var(--color-text-strong);
+  background: none;
+  border: 0;
   cursor: pointer;
 }
 
@@ -52,6 +52,7 @@
   font-weight: 700;
 }
 
-.inline-select__option_active {
+.inline-select__option:hover,
+.inline-select__option:focus-visible {
   background: var(--color-accent-light);
 }
