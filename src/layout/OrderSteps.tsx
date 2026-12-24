@@ -5,14 +5,15 @@ interface OrderStepsProps {
   current: OrderStep;
 }
 
-/** Полоса прогресса заказа. Пройденные и текущий шаги — оранжевые, текущий со стрелкой */
 export function OrderSteps({ current }: OrderStepsProps) {
   return (
     <nav className="order-steps" aria-label="Этапы заказа">
       <ol className="order-steps__list">
         {ORDER_STEPS.map((label, index) => {
           const step = index + 1;
-          const state = step < current ? 'done' : step === current ? 'current' : 'upcoming';
+          let state = 'upcoming';
+          if (step < current) state = 'done';
+          else if (step === current) state = 'current';
 
           return (
             <li

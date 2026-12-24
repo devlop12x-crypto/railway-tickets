@@ -2,11 +2,9 @@ import { SearchForm } from '../features/search/SearchForm';
 import './OrderHero.css';
 
 interface OrderHeroProps {
-  /** Экран загрузки: шапка ниже, кнопка поиска в нажатом состоянии */
   loading?: boolean;
 }
 
-/** Шапка страниц заказа и экрана загрузки: фото и горизонтальная форма поиска */
 export function OrderHero({ loading = false }: OrderHeroProps) {
   return (
     <section

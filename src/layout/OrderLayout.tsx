@@ -4,7 +4,6 @@ import { OrderSteps } from './OrderSteps';
 import { useOrderStep } from './useOrderStep';
 import './OrderLayout.css';
 
-/** Страницы заказа: шапка с горизонтальной формой поиска, полоса шагов, две колонки */
 export function OrderLayout() {
   const step = useOrderStep();
 

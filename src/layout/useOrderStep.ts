@@ -1,7 +1,6 @@
 import { useMatches } from 'react-router';
 import type { OrderStep, RouteHandle } from '../shared/config/orderSteps';
 
-/** Шаг заказа текущей страницы из handle самого глубокого маршрута, где он задан */
 export function useOrderStep(): OrderStep | undefined {
   const matches = useMatches();
 
