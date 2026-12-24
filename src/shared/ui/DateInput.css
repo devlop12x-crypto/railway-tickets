@@ -61,7 +61,6 @@
   color: var(--color-accent);
 }
 
-/* Календарь под полем с треугольником-указателем */
 .date-input__popup {
   position: absolute;
   top: calc(100% + 12px);
