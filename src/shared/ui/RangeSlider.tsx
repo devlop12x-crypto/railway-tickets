@@ -9,28 +9,33 @@ interface RangeSliderProps {
   step?: number;
   value: Range;
   onChange: (value: Range) => void;
-  /** Подпись для скринридера: «Стоимость», «Время отбытия» */
+  
   label: string;
   format?: (value: number) => string;
-  /** price — толстая шкала 19px, time — тонкая 10px */
+  
   size: 'price' | 'time';
 }
 
-const percent = (value: number, min: number, max: number) => ((value - min) / (max - min)) * 100;
 
-/**
- * Двойной ползунок на двух нативных input[type=range]: клавиатура, тач и скринридеры
- * работают без своего кода. Над общей дорожкой ловятся только бегунки.
- */
-export function RangeSlider(props: RangeSliderProps) {
-  const { min, max, step = 1, value, onChange, label, format = String, size } = props;
+export function RangeSlider({
+  min,
+  max,
+  step = 1,
+  value,
+  onChange,
+  label,
+  format = String,
+  size,
+}: RangeSliderProps) {
+  
   const [from, to] = value;
+  const fromPercent = ((from - min) / (max - min)) * 100;
+  const toPercent = ((to - min) / (max - min)) * 100;
   const style = {
-    '--from': `${percent(from, min, max)}%`,
-    '--to': `${percent(to, min, max)}%`,
+    '--from': `${fromPercent}%`,
+    '--to': `${toPercent}%`,
   } as CSSProperties;
-  // Подпись максимума прячется, когда правый бегунок рядом с ней
-  const showMax = percent(to, min, max) < 82;
+  const showMax = toPercent < 82;
 
   return (
     <div className={`range range_size_${size}`} style={style}>
@@ -44,7 +49,6 @@ export function RangeSlider(props: RangeSliderProps) {
           step={step}
           value={from}
           aria-label={`${label}: от`}
-          // Когда бегунки сошлись у правого края, левый должен лежать сверху, иначе его не сдвинуть
           style={from >= to && from > (min + max) / 2 ? { zIndex: 2 } : undefined}
           aria-valuetext={format(from)}
           onChange={(event) => onChange([Math.min(Number(event.target.value), to), to])}
