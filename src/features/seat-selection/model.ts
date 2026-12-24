@@ -2,12 +2,9 @@ import { seatPrice, type CoachSet, type ServiceId } from '../../entities/coach/c
 import type { SeatClass } from '../../entities/train/types';
 import { MAX_TICKETS } from '../../shared/config/order';
 
-/** Логика выбора мест в одном направлении без вёрстки */
-
 export interface TicketCounts {
   adults: number;
   children: number;
-  /** Дети до 5 лет без своего места — едут со взрослым */
   infants: number;
 }
 
@@ -21,11 +18,8 @@ export interface SeatRef {
 export interface DirectionSelection {
   counts: TicketCounts;
   coachType?: SeatClass | undefined;
-  /** Номера вагонов, схемы которых открыты */
   shown: readonly string[];
-  /** Выбранные места в порядке выбора: при уменьшении билетов снимаются последние */
   seats: readonly SeatRef[];
-  /** Дополнительные услуги по номеру вагона */
   services: Readonly<Record<string, readonly ServiceId[]>>;
 }
 
@@ -38,20 +32,18 @@ export function createSelection(
   return { counts, coachType, shown: first ? [first] : [], seats: [], services: {} };
 }
 
-export const seatsNeeded = ({ adults, children }: TicketCounts) => adults + children;
+export function seatsNeeded({ adults, children }: TicketCounts): number {
+  return adults + children;
+}
 
-/** Сколько можно выбрать в каждом списке при остальных значениях */
 export function countLimits({ adults, children }: TicketCounts): TicketCounts {
   return {
-    // Без взрослого билеты не продаются
     adults: Math.max(1, MAX_TICKETS - children),
     children: MAX_TICKETS - adults,
-    // На каждого взрослого — не больше одного ребёнка без места
     infants: adults,
   };
 }
 
-/** Новые количества: младенцев не больше взрослых, лишние места снимаются с конца */
 export function changeCounts(state: DirectionSelection, counts: TicketCounts): DirectionSelection {
   const adults = Math.min(Math.max(counts.adults, 1), MAX_TICKETS);
   const children = Math.min(counts.children, MAX_TICKETS - adults);
@@ -61,7 +53,6 @@ export function changeCounts(state: DirectionSelection, counts: TicketCounts): D
   return { ...state, counts: next, seats: state.seats.slice(0, seatsNeeded(next)) };
 }
 
-/** Другой тип вагона: другие цены, поэтому выбор мест и услуг начинается заново */
 export function changeCoachType(
   state: DirectionSelection,
   coachType: SeatClass,
@@ -71,10 +62,13 @@ export function changeCoachType(
   return createSelection(state.counts, coachType, coaches);
 }
 
-/** Показать или скрыть схему вагона; хотя бы одна остаётся открытой */
 export function toggleCoach(state: DirectionSelection, coach: string): DirectionSelection {
-  if (!state.shown.includes(coach)) return { ...state, shown: [...state.shown, coach] };
-  if (state.shown.length === 1) return state;
+  if (!state.shown.includes(coach)) {
+    return { ...state, shown: [...state.shown, coach] };
+  }
+  if (state.shown.length === 1) {
+    return state;
+  }
   return {
     ...state,
     shown: state.shown.filter((number) => number !== coach),
@@ -82,24 +76,26 @@ export function toggleCoach(state: DirectionSelection, coach: string): Direction
   };
 }
 
-export const isSelected = (state: DirectionSelection, { coach, seat }: SeatRef) =>
-  state.seats.some((ref) => ref.coach === coach && ref.seat === seat);
+export function isSelected(state: DirectionSelection, { coach, seat }: SeatRef): boolean {
+  return state.seats.some((ref) => ref.coach === coach && ref.seat === seat);
+}
 
 export type SeatToggleResult =
   { ok: true; state: DirectionSelection } | { ok: false; reason: 'limit' };
 
-/** Клик по месту: снять отметку или выбрать, если ещё не набрано мест на все билеты */
 export function toggleSeat(state: DirectionSelection, ref: SeatRef): SeatToggleResult {
   if (isSelected(state, ref)) {
     return {
       ok: true,
       state: {
         ...state,
-        seats: state.seats.filter(({ coach, seat }) => coach !== ref.coach || seat !== ref.seat),
+        seats: state.seats.filter((item) => item.coach !== ref.coach || item.seat !== ref.seat),
       },
     };
   }
-  if (state.seats.length >= seatsNeeded(state.counts)) return { ok: false, reason: 'limit' };
+  if (state.seats.length >= seatsNeeded(state.counts)) {
+    return { ok: false, reason: 'limit' };
+  }
   return { ok: true, state: { ...state, seats: [...state.seats, ref] } };
 }
 
@@ -115,7 +111,6 @@ export function toggleService(
   return { ...state, services: { ...state.services, [coach]: next } };
 }
 
-/** Стоимость по вагону: места плюс выбранные платные услуги на каждого с местом */
 export function coachTotal(
   state: DirectionSelection,
   coaches: CoachSet,
@@ -124,6 +119,7 @@ export function coachTotal(
   const coach = coaches.find(({ number }) => number === coachNumber);
   const type = state.coachType;
   if (!coach || !type) return 0;
+
   const seats = state.seats.filter((ref) => ref.coach === coachNumber);
   const seatsSum = seats.reduce(
     (sum, { seat }) => sum + (seatPrice(type, coach.prices, seat) ?? 0),
@@ -137,5 +133,6 @@ export function coachTotal(
   return seatsSum + servicesSum * seats.length;
 }
 
-export const isComplete = (state: DirectionSelection) =>
-  state.seats.length === seatsNeeded(state.counts);
+export function isComplete(state: DirectionSelection): boolean {
+  return state.seats.length === seatsNeeded(state.counts);
+}

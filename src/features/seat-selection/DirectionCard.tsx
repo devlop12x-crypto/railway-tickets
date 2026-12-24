@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 import { ROUTES } from '../../shared/config/routes';
 import { formatPrice } from '../../shared/lib/formatPrice';
@@ -26,7 +26,6 @@ import {
   toggleSeat,
   toggleService,
   type DirectionSelection,
-  type TicketCounts,
 } from './model';
 import './DirectionCard.css';
 
@@ -38,7 +37,6 @@ interface DirectionCardProps {
   toCity: string;
   leg: TripLeg;
   durationText: string;
-  /** Все вагоны поезда по типам */
   coachesByType: Readonly<Record<SeatClass, CoachSet>>;
   value: DirectionSelection;
   onChange: (next: DirectionSelection) => void;
@@ -58,6 +56,8 @@ const SERVICES: { id: ServiceId; icon: IconName; label: string }[] = [
   { id: 'food', icon: 'cup', label: 'Питание' },
 ];
 
+const TICKET_COUNTS = Array.from({ length: MAX_TICKETS + 1 }, (_, count) => count);
+
 interface CoachProps {
   type: SeatClass;
   coach: CoachDetails;
@@ -67,7 +67,6 @@ interface CoachProps {
   onService: (service: ServiceId) => void;
 }
 
-/** Сведения о вагоне, услуги, схема и сумма за выбранные в нём места */
 function Coach({ type, coach, selection, total, onSeat, onService }: CoachProps) {
   const onSale = [...coach.available].filter((seat) => isSeatOnSale(type, coach, seat));
   const counts = countByTier(type, onSale);
@@ -75,18 +74,22 @@ function Coach({ type, coach, selection, total, onSeat, onService }: CoachProps)
   const selected = new Set(
     selection.seats.filter((ref) => ref.coach === coach.number).map(({ seat }) => seat),
   );
-  // Строки «ярус — свободно — цена»; у люкса и сидячего ярусов нет, только общая цена
-  const tiers: { label: string; count: number; price: number | undefined }[] =
-    type === 'second' || type === 'third'
-      ? [
-          { label: 'Верхние', count: counts.upper, price: coach.prices.upper },
-          { label: 'Нижние', count: counts.lower, price: coach.prices.lower },
-        ]
-      : [];
+
+  const tiers: { label: string; count: number; price: number | undefined }[] = [];
+  if (type === 'second' || type === 'third') {
+    tiers.push(
+      { label: 'Верхние', count: counts.upper, price: coach.prices.upper },
+      { label: 'Нижние', count: counts.lower, price: coach.prices.lower },
+    );
+  }
   if (type === 'third') {
     tiers.push({ label: 'Боковые', count: counts.side, price: coach.prices.side });
   }
-  const prices = tiers.length > 0 ? tiers.map(({ price }) => price) : [coach.prices.single];
+
+  const priceRows =
+    tiers.length > 0
+      ? tiers.map(({ label, price }) => ({ key: label, price }))
+      : [{ key: 'single', price: coach.prices.single }];
 
   return (
     <div className="coach-block">
@@ -107,8 +110,8 @@ function Coach({ type, coach, selection, total, onSeat, onService }: CoachProps)
         </div>
         <div className="coach__column">
           <p className="coach__caption">Стоимость</p>
-          {prices.map((price, index) => (
-            <p key={index} className="coach__row coach__price">
+          {priceRows.map(({ key, price }) => (
+            <p key={key} className="coach__row coach__price">
               {price === undefined ? (
                 <b>нет в продаже</b>
               ) : (
@@ -181,7 +184,6 @@ interface CountSelectProps {
   onChange: (value: number) => void;
 }
 
-/** Список количества: все значения видны, недоступные при текущем заказе — выключены */
 function CountSelect({ id, label, value, min, max, onChange }: CountSelectProps) {
   return (
     <>
@@ -194,7 +196,7 @@ function CountSelect({ id, label, value, min, max, onChange }: CountSelectProps)
         value={value}
         onChange={(event) => onChange(Number(event.target.value))}
       >
-        {Array.from({ length: MAX_TICKETS + 1 }, (_, count) => (
+        {TICKET_COUNTS.map((count) => (
           <option key={count} value={count} disabled={count < min || count > max}>
             {label} — {count}
           </option>
@@ -204,12 +206,18 @@ function CountSelect({ id, label, value, min, max, onChange }: CountSelectProps)
   );
 }
 
-/** Выбор мест в одном направлении: поезд, количество билетов, тип вагона, схемы */
-export function DirectionCard(props: DirectionCardProps) {
-  const { direction, trainNumber, origin, fromCity, toCity, leg, durationText } = props;
-  const { coachesByType, value, onChange } = props;
-  const id = useId();
-  // Подсказка про лимит живёт только в карточке: родителю она не нужна
+export function DirectionCard({
+  direction,
+  trainNumber,
+  origin,
+  fromCity,
+  toCity,
+  leg,
+  durationText,
+  coachesByType,
+  value,
+  onChange,
+}: DirectionCardProps) {
   const [limitHit, setLimitHit] = useState(false);
   const { counts, coachType } = value;
   const coaches = coachType ? coachesByType[coachType] : undefined;
@@ -217,17 +225,25 @@ export function DirectionCard(props: DirectionCardProps) {
   const needed = seatsNeeded(counts);
   const left = MAX_TICKETS - needed;
   const title = direction === 'there' ? 'Туда' : 'Обратно';
+  const idPrefix = `direction-${direction}`;
 
-  const update = (next: DirectionSelection) => {
+  function update(next: DirectionSelection) {
     setLimitHit(false);
     onChange(next);
-  };
-  const setCount = (key: keyof TicketCounts) => (count: number) =>
-    update(changeCounts(value, { ...counts, [key]: count }));
+  }
+
+  function handleSeat(coachNumber: string, seat: number) {
+    const result = toggleSeat(value, { coach: coachNumber, seat });
+    if (result.ok) {
+      update(result.state);
+    } else {
+      setLimitHit(true);
+    }
+  }
 
   return (
-    <section className={`direction direction_${direction}`} aria-labelledby={`${id}-title`}>
-      <h2 className="visually-hidden" id={`${id}-title`}>
+    <section className={`direction direction_${direction}`} aria-labelledby={`${idPrefix}-title`}>
+      <h2 className="visually-hidden" id={`${idPrefix}-title`}>
         {title}
       </h2>
       <div className="direction__head">
@@ -284,12 +300,12 @@ export function DirectionCard(props: DirectionCardProps) {
       <div className="tickets">
         <div className="tickets__group tickets__group_state_filled">
           <CountSelect
-            id={`${id}-adults`}
+            id={`${idPrefix}-adults`}
             label="Взрослых"
             value={counts.adults}
             min={1}
             max={limits.adults}
-            onChange={setCount('adults')}
+            onChange={(count) => update(changeCounts(value, { ...counts, adults: count }))}
           />
           <p className="tickets__hint tickets__hint_strong">
             {left > 0
@@ -301,12 +317,12 @@ export function DirectionCard(props: DirectionCardProps) {
           className={`tickets__group${counts.children > 0 ? ' tickets__group_state_filled' : ''}`}
         >
           <CountSelect
-            id={`${id}-children`}
+            id={`${idPrefix}-children`}
             label="Детских"
             value={counts.children}
             min={0}
             max={limits.children}
-            onChange={setCount('children')}
+            onChange={(count) => update(changeCounts(value, { ...counts, children: count }))}
           />
           <p className="tickets__hint">
             {left > 0 &&
@@ -318,12 +334,12 @@ export function DirectionCard(props: DirectionCardProps) {
           className={`tickets__group${counts.infants > 0 ? ' tickets__group_state_filled' : ''}`}
         >
           <CountSelect
-            id={`${id}-infants`}
+            id={`${idPrefix}-infants`}
             label="Детских «без места»"
             value={counts.infants}
             min={0}
             max={limits.infants}
-            onChange={setCount('infants')}
+            onChange={(count) => update(changeCounts(value, { ...counts, infants: count }))}
           />
           <p className="tickets__hint">
             Дети до 5 лет едут вместе со взрослым — не больше одного на каждого взрослого
@@ -401,11 +417,7 @@ export function DirectionCard(props: DirectionCardProps) {
                 coach={coach}
                 selection={value}
                 total={coachTotal(value, coaches, number)}
-                onSeat={(seat) => {
-                  const result = toggleSeat(value, { coach: number, seat });
-                  if (result.ok) update(result.state);
-                  else setLimitHit(true);
-                }}
+                onSeat={(seat) => handleSeat(number, seat)}
                 onService={(service) => update(toggleService(value, number, service))}
               />
             );
