@@ -16,7 +16,6 @@
   line-height: 36px;
 }
 
-/* Поле, промежуток под кнопку смены городов, поле */
 .search-form__row {
   display: grid;
   grid-template-columns: 1fr 37px 1fr;
@@ -61,7 +60,6 @@
   color: var(--color-accent);
 }
 
-/* На главной: панель справа от слогана, прижата к низу блока */
 .search-form_variant_hero {
   flex: 0 1 729px;
   min-width: 0;
@@ -80,7 +78,6 @@
   margin: 92px 0 0 auto;
 }
 
-/* Страницы заказа: полупрозрачная панель шире контейнера на 43 px с каждой стороны */
 .search-form_variant_compact {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -108,7 +105,6 @@
   margin-top: 47px;
 }
 
-/* Во время поиска кнопка остаётся «нажатой»: оранжевый контур и тень */
 .search-form__submit_loading,
 .search-form__submit_loading:disabled {
   color: var(--color-accent);
@@ -118,7 +114,6 @@
   cursor: progress;
 }
 
-/* Ошибка под полем: не сдвигает соседние элементы, читается на тёмной панели */
 .search-form__error {
   position: absolute;
   top: calc(100% + 6px);

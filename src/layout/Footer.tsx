@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useState, type SubmitEvent } from 'react';
 import { ANCHORS } from '../shared/config/routes';
 import { isEmail } from '../shared/lib/validation';
 import { Icon } from '../shared/ui/Icon';
@@ -38,7 +38,7 @@ function SubscribeForm() {
   const [error, setError] = useState('');
   const [subscribed, setSubscribed] = useState('');
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = email.trim();
     if (!value) {

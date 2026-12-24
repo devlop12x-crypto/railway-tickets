@@ -1,6 +1,5 @@
 import { compareDays, formatIsoDate, parseDate } from '../../shared/lib/date';
 
-/** Город в форме: что набрано и какой город из подсказок выбран */
 export interface CityValue {
   text: string;
   city: string | null;
@@ -9,7 +8,6 @@ export interface CityValue {
 export interface SearchValues {
   from: CityValue;
   to: CityValue;
-  /** «ДД.ММ.ГГГГ» или пусто */
   dateThere: string;
   dateBack: string;
 }
@@ -32,7 +30,6 @@ function validateDate(text: string, today: Date): Date | string | null {
   return date;
 }
 
-/** Проверка формы поиска. Даты необязательны: API ищет и без них */
 export function validateSearch(values: SearchValues, today = new Date()): SearchErrors {
   const errors: SearchErrors = {};
 
@@ -55,7 +52,6 @@ export function validateSearch(values: SearchValues, today = new Date()): Search
   return errors;
 }
 
-/** Параметры поиска в адресе страницы: переживают перезагрузку и попадают в шапку */
 export function toSearchParams(values: SearchValues): URLSearchParams {
   const params = new URLSearchParams();
   if (values.from.city) params.set('from', values.from.city);
@@ -69,10 +65,11 @@ export function toSearchParams(values: SearchValues): URLSearchParams {
   return params;
 }
 
-const fromIso = (value: string | null) => {
-  const match = value && /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+function fromIso(value: string | null): string {
+  if (!value) return '';
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   return match ? `${match[3]}.${match[2]}.${match[1]}` : '';
-};
+}
 
 export function fromSearchParams(params: URLSearchParams): SearchValues {
   const city = (name: string): CityValue => {
