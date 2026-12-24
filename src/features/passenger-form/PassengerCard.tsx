@@ -1,4 +1,4 @@
-import { useId, useRef, useState, type ChangeEvent } from 'react';
+import { useRef, useState } from 'react';
 import { Icon } from '../../shared/ui/Icon';
 import {
   changeDocument,
@@ -20,62 +20,87 @@ interface PassengerCardProps {
   onChange: (next: PassengerDraft) => void;
   open: boolean;
   onToggle: () => void;
-  /** Нет — карточку удалить нельзя: в заказе остался один пассажир */
   onRemove?: (() => void) | undefined;
-  /** «Следующий пассажир»: вызывается, только когда карточка заполнена верно */
   onNext: () => void;
-  /** Страница просит показать ошибки, например после попытки перейти дальше */
   forceErrors?: boolean;
 }
 
-/**
- * Карточка пассажира. Ошибка поля показывается, когда из него ушли или нажали
- * «Следующий пассажир»; плашка внизу — первая ошибка сверху или «Готово».
- */
-export function PassengerCard(props: PassengerCardProps) {
-  const { index, value, onChange, open, onToggle, onRemove, onNext, forceErrors } = props;
-  const id = useId();
+const NAME_FIELDS = [
+  { name: 'lastName', label: 'Фамилия', autoComplete: 'family-name' },
+  { name: 'firstName', label: 'Имя', autoComplete: 'given-name' },
+  { name: 'patronymic', label: 'Отчество', autoComplete: 'additional-name' },
+] as const;
+
+const GENDERS = [
+  { value: 'male', letter: 'м', label: 'Мужской' },
+  { value: 'female', letter: 'ж', label: 'Женский' },
+] as const;
+
+export function PassengerCard({
+  index,
+  value,
+  onChange,
+  open,
+  onToggle,
+  onRemove,
+  onNext,
+  forceErrors,
+}: PassengerCardProps) {
   const cardRef = useRef<HTMLElement>(null);
   const [touched, setTouched] = useState<ReadonlySet<PassengerField>>(new Set());
   const [checked, setChecked] = useState(false);
+
+  const idPrefix = `passenger-${index}`;
+  const statusId = `${idPrefix}-status`;
   const errors = validatePassenger(value);
   const isValid = Object.keys(errors).length === 0;
-  const visible = (field: PassengerField) =>
-    (checked || forceErrors || touched.has(field)) && errors[field];
-  // В плашке — первая из уже показанных ошибок, чтобы не ругаться на поля, до которых не дошли
-  const shownField = FIELD_ORDER.find((field) => visible(field));
-  const shownError = shownField ? errors[shownField] : undefined;
   const isPassport = value.document === 'passport';
-  const fieldId = (field: PassengerField) => `${id}-${field}`;
-  const statusId = `${id}-status`;
 
-  const touch = (field: PassengerField) => () => setTouched((prev) => new Set(prev).add(field));
-  const set =
-    <K extends keyof PassengerDraft>(key: K, mask?: (text: string) => string) =>
-    (event: ChangeEvent<HTMLInputElement>) =>
-      onChange({ ...value, [key]: mask ? mask(event.target.value) : event.target.value });
-  const invalidProps = (field: PassengerField) => ({
-    'aria-invalid': visible(field) ? true : undefined,
-    'aria-describedby': visible(field) ? statusId : undefined,
-  });
-  const inputClass = (field: PassengerField, extra = '') =>
-    `input input_size_s${extra}${visible(field) ? ' input_invalid' : ''}`;
+  function fieldId(field: PassengerField) {
+    return `${idPrefix}-${field}`;
+  }
 
-  const next = () => {
+  function hasVisibleError(field: PassengerField) {
+    return Boolean((checked || forceErrors || touched.has(field)) && errors[field]);
+  }
+
+  function markTouched(field: PassengerField) {
+    setTouched((prev) => new Set(prev).add(field));
+  }
+
+  function invalidProps(field: PassengerField) {
+    const invalid = hasVisibleError(field);
+    return {
+      'aria-invalid': invalid ? true : undefined,
+      'aria-describedby': invalid ? statusId : undefined,
+    };
+  }
+
+  function inputClass(field: PassengerField, extra = '') {
+    return `input input_size_s${extra}${hasVisibleError(field) ? ' input_invalid' : ''}`;
+  }
+
+  function handleNext() {
     if (isValid) {
       onNext();
       return;
     }
     setChecked(true);
-    // Фокус на первое неверное поле: пользователь сразу видит, что исправлять
     const field = firstError(errors)?.[0];
-    if (field)
-      cardRef.current?.querySelector<HTMLElement>(`#${CSS.escape(fieldId(field))}`)?.focus();
-  };
+    if (field) {
+      cardRef.current?.querySelector<HTMLElement>(`#${fieldId(field)}`)?.focus();
+    }
+  }
+
+  const shownField = FIELD_ORDER.find((field) => hasVisibleError(field));
+  const shownError = shownField ? errors[shownField] : undefined;
 
   if (!open) {
     return (
-      <article className="order-card passenger passenger_collapsed" aria-labelledby={`${id}-title`}>
+      <article
+        className="order-card passenger passenger_collapsed"
+        aria-labelledby={`${idPrefix}-title`}
+      >
         <header className="order-card__head">
           <button
             className="passenger__toggle"
@@ -84,7 +109,7 @@ export function PassengerCard(props: PassengerCardProps) {
             aria-label={`Развернуть: пассажир ${index}`}
             onClick={onToggle}
           />
-          <h2 className="order-card__title" id={`${id}-title`}>
+          <h2 className="order-card__title" id={`${idPrefix}-title`}>
             Пассажир {index}
             {isValid && <span className="passenger__done"> — {value.lastName}, готово</span>}
           </h2>
@@ -104,7 +129,7 @@ export function PassengerCard(props: PassengerCardProps) {
   }
 
   return (
-    <article className="order-card passenger" aria-labelledby={`${id}-title`} ref={cardRef}>
+    <article className="order-card passenger" aria-labelledby={`${idPrefix}-title`} ref={cardRef}>
       <header className="order-card__head">
         <button
           className="passenger__toggle passenger__toggle_open"
@@ -113,7 +138,7 @@ export function PassengerCard(props: PassengerCardProps) {
           aria-label={`Свернуть: пассажир ${index}`}
           onClick={onToggle}
         />
-        <h2 className="order-card__title" id={`${id}-title`}>
+        <h2 className="order-card__title" id={`${idPrefix}-title`}>
           Пассажир {index}
         </h2>
         {onRemove && (
@@ -129,12 +154,12 @@ export function PassengerCard(props: PassengerCardProps) {
       </header>
 
       <div className="order-card__section passenger__main">
-        <label className="visually-hidden" htmlFor={`${id}-type`}>
+        <label className="visually-hidden" htmlFor={`${idPrefix}-type`}>
           Тип билета
         </label>
         <select
           className="select passenger__type"
-          id={`${id}-type`}
+          id={`${idPrefix}-type`}
           value={value.type}
           onChange={(event) => onChange(changeTicketType(value, event.target.value as TicketType))}
         >
@@ -143,13 +168,7 @@ export function PassengerCard(props: PassengerCardProps) {
         </select>
 
         <div className="passenger__names">
-          {(
-            [
-              ['lastName', 'Фамилия', 'family-name'],
-              ['firstName', 'Имя', 'given-name'],
-              ['patronymic', 'Отчество', 'additional-name'],
-            ] as const
-          ).map(([name, label, autoComplete]) => (
+          {NAME_FIELDS.map(({ name, label, autoComplete }) => (
             <div key={name} className="field">
               <label className="field__label" htmlFor={fieldId(name)}>
                 {label}
@@ -159,8 +178,8 @@ export function PassengerCard(props: PassengerCardProps) {
                 id={fieldId(name)}
                 autoComplete={autoComplete}
                 value={value[name]}
-                onChange={set(name)}
-                onBlur={touch(name)}
+                onChange={(event) => onChange({ ...value, [name]: event.target.value })}
+                onBlur={() => markTouched(name)}
                 {...invalidProps(name)}
               />
             </div>
@@ -169,33 +188,27 @@ export function PassengerCard(props: PassengerCardProps) {
 
         <div className="passenger__row">
           <fieldset
-            className={`field passenger__gender${visible('gender') ? ' passenger__gender_invalid' : ''}`}
+            className={`field passenger__gender${hasVisibleError('gender') ? ' passenger__gender_invalid' : ''}`}
             {...invalidProps('gender')}
           >
             <legend className="field__label">Пол</legend>
             <div className="gender">
-              {(
-                [
-                  ['male', 'м', 'Мужской'],
-                  ['female', 'ж', 'Женский'],
-                ] as const
-              ).map(([gender, letter, label], position) => (
-                <label key={gender} className="gender__option">
+              {GENDERS.map((option) => (
+                <label key={option.value} className="gender__option">
                   <input
                     className="gender__input"
                     type="radio"
-                    // Первой кнопке — id поля, чтобы фокус при ошибке попадал в группу
-                    id={position === 0 ? fieldId('gender') : undefined}
-                    name={`${id}-gender`}
-                    value={gender}
-                    checked={value.gender === gender}
-                    onChange={() => onChange({ ...value, gender })}
-                    onBlur={touch('gender')}
+                    id={option.value === 'male' ? fieldId('gender') : undefined}
+                    name={`${idPrefix}-gender`}
+                    value={option.value}
+                    checked={value.gender === option.value}
+                    onChange={() => onChange({ ...value, gender: option.value })}
+                    onBlur={() => markTouched('gender')}
                   />
                   <span className="gender__letter" aria-hidden="true">
-                    {letter}
+                    {option.letter}
                   </span>
-                  <span className="visually-hidden">{label}</span>
+                  <span className="visually-hidden">{option.label}</span>
                 </label>
               ))}
             </div>
@@ -210,8 +223,10 @@ export function PassengerCard(props: PassengerCardProps) {
               inputMode="numeric"
               placeholder="ДД.ММ.ГГГГ"
               value={value.birthDate}
-              onChange={set('birthDate', MASKS.birthDate)}
-              onBlur={touch('birthDate')}
+              onChange={(event) =>
+                onChange({ ...value, birthDate: MASKS.birthDate(event.target.value) })
+              }
+              onBlur={() => markTouched('birthDate')}
               {...invalidProps('birthDate')}
             />
           </div>
@@ -232,12 +247,12 @@ export function PassengerCard(props: PassengerCardProps) {
         className={`order-card__section passenger__docs${isPassport ? '' : ' passenger__docs_birth'}`}
       >
         <div className="field">
-          <label className="field__label" htmlFor={`${id}-doc`}>
+          <label className="field__label" htmlFor={`${idPrefix}-doc`}>
             Тип документа
           </label>
           <select
             className="select select_size_s"
-            id={`${id}-doc`}
+            id={`${idPrefix}-doc`}
             value={value.document}
             onChange={(event) =>
               onChange(changeDocument(value, event.target.value as DocumentType))
@@ -258,8 +273,8 @@ export function PassengerCard(props: PassengerCardProps) {
               inputMode="numeric"
               placeholder="_ _ _ _"
               value={value.series}
-              onChange={set('series', MASKS.series)}
-              onBlur={touch('series')}
+              onChange={(event) => onChange({ ...value, series: MASKS.series(event.target.value) })}
+              onBlur={() => markTouched('series')}
               {...invalidProps('series')}
             />
           </div>
@@ -274,8 +289,13 @@ export function PassengerCard(props: PassengerCardProps) {
             inputMode={isPassport ? 'numeric' : 'text'}
             placeholder={isPassport ? '_ _ _ _ _ _' : 'VIII-ЫП-123456'}
             value={value.number}
-            onChange={set('number', isPassport ? MASKS.passportNumber : MASKS.certificate)}
-            onBlur={touch('number')}
+            onChange={(event) =>
+              onChange({
+                ...value,
+                number: (isPassport ? MASKS.passportNumber : MASKS.certificate)(event.target.value),
+              })
+            }
+            onBlur={() => markTouched('number')}
             {...invalidProps('number')}
           />
         </div>
@@ -313,7 +333,7 @@ export function PassengerCard(props: PassengerCardProps) {
           <button
             className="button button_variant_outline passenger__next"
             type="button"
-            onClick={next}
+            onClick={handleNext}
           >
             Следующий пассажир
           </button>
@@ -323,7 +343,6 @@ export function PassengerCard(props: PassengerCardProps) {
   );
 }
 
-/** Кнопка «Добавить пассажира» под карточками */
 export function AddPassengerButton({ onClick }: { onClick: () => void }) {
   return (
     <button

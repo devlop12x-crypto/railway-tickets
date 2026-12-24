@@ -3,8 +3,6 @@ import { checkName, type FieldError } from '../../shared/lib/validation';
 
 export type { FieldError };
 
-/** Данные пассажира, проверка и маски полей без вёрстки */
-
 export type TicketType = 'adult' | 'child';
 export type DocumentType = 'passport' | 'birth';
 
@@ -24,7 +22,6 @@ export interface PassengerDraft {
 export type PassengerField =
   'lastName' | 'firstName' | 'patronymic' | 'gender' | 'birthDate' | 'series' | 'number';
 
-/** Порядок полей на карточке: в плашке показывается первая ошибка сверху */
 export const FIELD_ORDER: readonly PassengerField[] = [
   'lastName',
   'firstName',
@@ -37,7 +34,6 @@ export const FIELD_ORDER: readonly PassengerField[] = [
 
 export type PassengerErrors = Partial<Record<PassengerField, FieldError>>;
 
-/** Детский билет — до 10 лет, свидетельство о рождении — до 14, паспорт — с 14 */
 export const CHILD_TICKET_AGE = 10;
 export const PASSPORT_AGE = 14;
 
@@ -56,7 +52,6 @@ export function createPassenger(type: TicketType = 'adult'): PassengerDraft {
   };
 }
 
-/** Смена типа билета подставляет обычный для него документ */
 export function changeTicketType(draft: PassengerDraft, type: TicketType): PassengerDraft {
   const document = type === 'adult' ? 'passport' : 'birth';
   return { ...draft, type, document, series: '', number: '' };
@@ -66,10 +61,8 @@ export function changeDocument(draft: PassengerDraft, document: DocumentType): P
   return { ...draft, document, series: '', number: '' };
 }
 
-/** Римское число, две буквы, шесть цифр: VIII-ЫП-123456 (разделители — дефис или пробел) */
 const BIRTH_CERTIFICATE = /^[IVXLC]{1,7}[- ]?[А-ЯЁ]{2}[- ]?\d{6}$/;
 
-/** Полных лет на дату today */
 export function ageOn(birth: Date, today: Date): number {
   let age = today.getFullYear() - birth.getFullYear();
   const hadBirthday =
@@ -85,7 +78,7 @@ export function validatePassenger(draft: PassengerDraft, today = new Date()): Pa
   const firstName = checkName(draft.firstName, ['Имя', 'имя'], 'Анна');
   if (lastName) errors.lastName = lastName;
   if (firstName) errors.firstName = firstName;
-  // Отчества может не быть, но если оно есть — по тем же правилам
+
   if (draft.patronymic.trim()) {
     const patronymic = checkName(draft.patronymic, ['Отчество', 'отчество'], 'Сергеевна');
     if (patronymic) errors.patronymic = patronymic;
@@ -139,15 +132,10 @@ export function firstError(errors: PassengerErrors): [PassengerField, FieldError
   return undefined;
 }
 
-/** Маски ввода: лишние символы не попадают в поле */
 export const MASKS = {
   birthDate: maskDate,
   series: (text: string) => text.replace(/\D/g, '').slice(0, 4),
   passportNumber: (text: string) => text.replace(/\D/g, '').slice(0, 6),
-  /**
-   * Латинские X и C в римском числе часто набирают русскими Х и С — заменяем,
-   * когда число отделено от букв: без разделителя не понять, где оно кончается
-   */
   certificate: (text: string) => {
     const upper = text.toUpperCase().replace(/[^IVXLCА-ЯЁ0-9 -]/g, '');
     const roman = /^[IVXLCХС]+(?=[- ])/.exec(upper)?.[0] ?? '';

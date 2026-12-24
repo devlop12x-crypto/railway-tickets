@@ -1,4 +1,3 @@
-/* Круглая кнопка свернуть/развернуть: серая с минусом или оранжевая с плюсом */
 .passenger__toggle {
   position: relative;
   flex: none;
@@ -108,7 +107,6 @@
   margin-bottom: 15px;
 }
 
-/* Пол: две половины 101px, выбранная — оранжевая */
 .gender {
   display: flex;
   width: 204px;
@@ -178,7 +176,6 @@
   grid-template-columns: minmax(0, 444px) minmax(0, 207px);
 }
 
-/* Цифры паспорта вразрядку, как на макете */
 .passenger__mask {
   letter-spacing: 4px;
 }
@@ -194,12 +191,10 @@
   text-transform: none;
 }
 
-/* Пол не выбран: рамка группы красная */
 .passenger__gender_invalid .gender {
   border-color: var(--color-error);
 }
 
-/* Плашка внизу карточки: ошибка вместо кнопки или «Готово» рядом с ней */
 .passenger__status {
   align-items: center;
   justify-content: space-between;
@@ -254,13 +249,11 @@
   color: var(--color-gray);
 }
 
-/* Свёрнутая карточка пассажира — белая полоса, как «Пассажир 3» на макете */
 .passenger_collapsed .order-card__head {
   min-height: 97px;
   background: var(--color-white);
 }
 
-/* Свёрнутые карточки */
 .passenger-stub {
   display: flex;
   gap: 16px;
@@ -289,7 +282,6 @@
   border-color: var(--color-accent-dark);
 }
 
-/* Внутри «Пассажир 3» значок — span, а не кнопка: реагирует на наведение карточки */
 .passenger-stub:hover .passenger__toggle {
   border-color: var(--color-accent-light);
 }
