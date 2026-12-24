@@ -6,7 +6,6 @@ import { Modal } from '../shared/ui/Modal';
 import type { IconName } from '../shared/ui/icons';
 import './Footer.css';
 
-// size: у Material-иконок поле вокруг рисунка, поэтому они крупнее, чем Skype из Font Awesome
 const CONTACTS: { icon: IconName; size: number; label: string; text: string; href?: string }[] = [
   {
     icon: 'phone',
@@ -34,16 +33,12 @@ const SOCIALS: { icon: IconName; label: string; href: string }[] = [
   { icon: 'twitter', label: 'Twitter', href: 'https://twitter.com/' },
 ];
 
-/**
- * Подписка: адрес проверяется при отправке, ошибка — под полем, успех — окном.
- * Запрос /subscribe — этап 4
- */
 function SubscribeForm() {
   const [email, setEmail] = useState('');
   const [error, setError] = useState('');
   const [subscribed, setSubscribed] = useState('');
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const value = email.trim();
     if (!value) {
@@ -60,7 +55,7 @@ function SubscribeForm() {
   };
 
   return (
-    <form className="subscribe" noValidate onSubmit={submit}>
+    <form className="subscribe" noValidate onSubmit={handleSubmit}>
       <label className="subscribe__label" htmlFor="subscribe-email">
         Будьте в курсе событий
       </label>
@@ -77,7 +72,6 @@ function SubscribeForm() {
           aria-describedby={error ? 'subscribe-error' : undefined}
           onChange={(event) => {
             setEmail(event.target.value);
-            // Ошибка уходит, как только пользователь начал исправлять
             if (error) setError('');
           }}
         />
