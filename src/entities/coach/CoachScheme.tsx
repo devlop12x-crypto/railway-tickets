@@ -11,32 +11,33 @@ interface CoachSchemeProps {
   onToggle: (seat: number) => void;
 }
 
-const COMPARTMENTS = 8;
-const TIER_LABELS = { upper: 'верхнее', lower: 'нижнее', side: 'боковое', single: '' } as const;
-
-interface SeatProps {
-  type: SeatClass;
+interface SeatProps extends CoachSchemeProps {
   number: number;
-  coach: CoachDetails;
-  selected: ReadonlySet<number>;
-  onToggle: (seat: number) => void;
   style?: CSSProperties;
 }
+
+const COMPARTMENTS = [0, 1, 2, 3, 4, 5, 6, 7];
+const TIER_LABELS = { upper: 'верхнее', lower: 'нижнее', side: 'боковое', single: '' } as const;
 
 function Seat({ type, number, coach, selected, onToggle, style }: SeatProps) {
   const isFree = isSeatOnSale(type, coach, number);
   const isSelected = selected.has(number);
   const tier = TIER_LABELS[seatTier(type, number)];
-  const status = isSelected ? 'выбрано' : isFree ? 'свободно' : 'занято';
-  const state = isSelected
-    ? ' coach-scheme__seat_selected'
-    : isFree
-      ? ''
-      : ' coach-scheme__seat_taken';
+
+  let status = 'занято';
+  const classes = ['coach-scheme__seat'];
+  if (isSelected) {
+    status = 'выбрано';
+    classes.push('coach-scheme__seat_selected');
+  } else if (isFree) {
+    status = 'свободно';
+  } else {
+    classes.push('coach-scheme__seat_taken');
+  }
 
   return (
     <button
-      className={`coach-scheme__seat${state}`}
+      className={classes.join(' ')}
       type="button"
       style={style}
       disabled={!isFree && !isSelected}
@@ -49,16 +50,12 @@ function Seat({ type, number, coach, selected, onToggle, style }: SeatProps) {
   );
 }
 
-type SeatsProps = Omit<SeatProps, 'number' | 'style'>;
-
-/** Купе, плацкарт и люкс: 8 отсеков по две полки */
-function Compartments(props: SeatsProps) {
+function Compartments(props: CoachSchemeProps) {
   const isLux = props.type === 'first';
 
   return (
     <div className="coach-scheme__compartments">
-      {Array.from({ length: COMPARTMENTS }, (_, index) => {
-        // В люксе полка одна, места 2k+1 и 2k+2; в купе и плацкарте — по два яруса
+      {COMPARTMENTS.map((index) => {
         const benches = isLux
           ? [[index * 2 + 1], [index * 2 + 2]]
           : [
@@ -85,11 +82,10 @@ function Compartments(props: SeatsProps) {
   );
 }
 
-/** Коридор: в плацкарте в нём боковые места 33–48, в купе и люксе — пусто */
-function Corridor(props: SeatsProps) {
+function Corridor(props: CoachSchemeProps) {
   return (
     <div className="coach-scheme__corridor">
-      {Array.from({ length: COMPARTMENTS }, (_, index) => (
+      {COMPARTMENTS.map((index) => (
         <div key={index} className="coach-scheme__corridor-cell">
           {props.type === 'third' &&
             [33 + index * 2, 34 + index * 2].map((seat) => (
@@ -101,8 +97,7 @@ function Corridor(props: SeatsProps) {
   );
 }
 
-/** Сидячий вагон: 16 рядов, сверху места 1–32, снизу 33–62 */
-function SeatedHall(props: SeatsProps) {
+function SeatedHall(props: CoachSchemeProps) {
   const seats: { number: number; row: number; column: number }[] = [];
 
   for (let column = 1; column <= 16; column += 1) {
@@ -130,10 +125,6 @@ function SeatedHall(props: SeatsProps) {
   );
 }
 
-/**
- * Схема вагона по типу: купе, плацкарт, люкс или сидячий.
- * Сама ничего не решает: сообщает о клике по месту, а можно ли его выбрать — решает владелец.
- */
 export function CoachScheme({ type, coach, selected, onToggle }: CoachSchemeProps) {
   const seatsProps = { type, coach, selected, onToggle };
 
