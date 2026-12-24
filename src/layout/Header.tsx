@@ -2,7 +2,6 @@ import { Link } from 'react-router';
 import { NAV_ITEMS, ROUTES } from '../shared/config/routes';
 import './Header.css';
 
-/** Шапка лежит поверх фото верхнего блока страницы (.page-hero) */
 export function Header() {
   return (
     <header className="header">
@@ -17,7 +16,6 @@ export function Header() {
         <ul className="container header__menu">
           {NAV_ITEMS.map(({ label, anchor, scope }) => (
             <li key={anchor}>
-              {/* Без pathname ссылка остаётся на текущей странице и меняет только hash */}
               <Link
                 className="header__link"
                 to={scope === 'home' ? { pathname: ROUTES.home, hash: anchor } : { hash: anchor }}
