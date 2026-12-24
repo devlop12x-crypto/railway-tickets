@@ -50,7 +50,6 @@
   font-size: 18px;
 }
 
-/* «Свернуть»: квадрат 20×20 с минусом */
 .trip-details__collapse {
   position: relative;
   width: 20px;
@@ -74,7 +73,6 @@
   transform: translateY(-50%);
 }
 
-/* Свёрнуто: «+» — вторая черта поперёк */
 .trip-details__collapse_closed::before {
   position: absolute;
   top: 50%;

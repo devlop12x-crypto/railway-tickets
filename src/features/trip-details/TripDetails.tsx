@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { formatPrice } from '../../shared/lib/formatPrice';
 import { Icon } from '../../shared/ui/Icon';
 import './TripDetails.css';
@@ -6,7 +6,6 @@ import './TripDetails.css';
 export interface TripDetailsLeg {
   date: string;
   trainNumber: string;
-  /** Маршрут поезда: откуда и куда он идёт целиком */
   trainRoute: [string, string];
   duration: string;
   from: { time: string; date: string; city: string; station: string };
@@ -21,16 +20,14 @@ export interface TripDetailsData {
 }
 
 interface SectionProps {
+  id: string;
   title: string;
-  /** Значок перед заголовком и дата после него */
   icon: ReactNode;
   date?: string;
   children: ReactNode;
 }
 
-/** Раздел панели: шапка всегда видна, содержимое сворачивается кнопкой «−» / «+» */
-function Section({ title, icon, date, children }: SectionProps) {
-  const id = useId();
+function Section({ id, title, icon, date, children }: SectionProps) {
   const [open, setOpen] = useState(true);
 
   return (
@@ -60,6 +57,7 @@ function Section({ title, icon, date, children }: SectionProps) {
 function Leg({ leg, direction }: { leg: TripDetailsLeg; direction: 'there' | 'back' }) {
   return (
     <Section
+      id={`trip-details-${direction}`}
       title={direction === 'there' ? 'Туда' : 'Обратно'}
       date={leg.date}
       icon={
@@ -112,7 +110,6 @@ function Leg({ leg, direction }: { leg: TripDetailsLeg; direction: 'there' | 'ba
   );
 }
 
-/** Боковая панель «Детали поездки» страниц пассажиров, оплаты и проверки */
 export function TripDetails({ data }: { data: TripDetailsData }) {
   return (
     <aside className="trip-details" aria-labelledby="trip-details-title">
@@ -123,6 +120,7 @@ export function TripDetails({ data }: { data: TripDetailsData }) {
       {data.back && <Leg leg={data.back} direction="back" />}
 
       <Section
+        id="trip-details-passengers"
         title="Пассажиры"
         icon={<Icon className="trip-details__person" name="person" size={30} />}
       >
