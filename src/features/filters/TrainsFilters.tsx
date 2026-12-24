@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import type { SeatClass } from '../../entities/train/types';
 import { compareDays, parseDate } from '../../shared/lib/date';
 import { DateInput } from '../../shared/ui/DateInput';
@@ -17,7 +17,6 @@ const CLASS_OPTIONS: { key: SeatClass; label: string; icon: IconName }[] = [
 
 const formatHour = (hour: number) => `${hour}:00`;
 
-/** Ошибка даты в фильтре: формат, прошедший день, обратная дата раньше прямой */
 export function dateError(text: string, today: Date, notBefore?: Date | null): string | undefined {
   if (!text) return undefined;
   const date = parseDate(text);
@@ -55,6 +54,7 @@ function SwitchRow({ id, label, icon, checked, onChange }: SwitchRowProps) {
 }
 
 interface DirectionProps {
+  id: string;
   label: string;
   icon: 'arrowForward' | 'arrowBack';
   defaultExpanded: boolean;
@@ -62,10 +62,9 @@ interface DirectionProps {
   onChange: (value: TimeFilter) => void;
 }
 
-/** «Туда» / «Обратно»: сворачиваемый блок с ползунками времени отбытия и прибытия */
-function Direction({ label, icon, defaultExpanded, value, onChange }: DirectionProps) {
+function Direction({ id, label, icon, defaultExpanded, value, onChange }: DirectionProps) {
   const [expanded, setExpanded] = useState(defaultExpanded);
-  const panelId = useId();
+  const panelId = `${id}-panel`;
 
   return (
     <div className="filters__section">
@@ -118,77 +117,91 @@ function Direction({ label, icon, defaultExpanded, value, onChange }: DirectionP
 interface TrainsFiltersProps {
   value: TrainFilters;
   onChange: (value: TrainFilters) => void;
-  /** Границы шкалы цены по найденным направлениям */
   priceBounds: Range;
-  /** Раскрыть блоки времени «Туда» и «Обратно» (так на макете выбора мест) */
   expandedDirections?: boolean;
 }
 
-/** Боковая панель фильтров: даты, классы вагонов и удобства, цена, время туда и обратно */
-export function TrainsFilters(props: TrainsFiltersProps) {
-  const { value, onChange, priceBounds, expandedDirections = false } = props;
-  const id = useId();
+export function TrainsFilters({
+  value,
+  onChange,
+  priceBounds,
+  expandedDirections = false,
+}: TrainsFiltersProps) {
   const today = new Date();
-  const patch = (next: Partial<TrainFilters>) => onChange({ ...value, ...next });
+  const update = (next: Partial<TrainFilters>) => onChange({ ...value, ...next });
   const thereError = dateError(value.dateThere, today);
   const backError = dateError(value.dateBack, today, parseDate(value.dateThere));
 
   return (
     <aside className="filters" aria-label="Фильтры">
       <div className="filters__section filters__section_dates">
-        {(
-          [
-            ['dateThere', 'Дата поездки', thereError],
-            ['dateBack', 'Дата возвращения', backError],
-          ] as const
-        ).map(([key, label, error]) => (
-          <div key={key} className="filters__date">
-            <span className="filters__title" aria-hidden="true">
-              {label}
-            </span>
-            <DateInput
-              id={`${id}-${key}`}
-              label={label}
-              variant="filter"
-              min={today}
-              value={value[key]}
-              invalid={Boolean(error)}
-              describedBy={error ? `${id}-${key}-error` : undefined}
-              onChange={(text) => patch({ [key]: text })}
-            />
-            {error && (
-              <p className="filters__error" id={`${id}-${key}-error`} role="alert">
-                {error}
-              </p>
-            )}
-          </div>
-        ))}
+        <div className="filters__date">
+          <span className="filters__title" aria-hidden="true">
+            Дата поездки
+          </span>
+          <DateInput
+            id="filters-dateThere"
+            label="Дата поездки"
+            variant="filter"
+            min={today}
+            value={value.dateThere}
+            invalid={Boolean(thereError)}
+            describedBy={thereError ? 'filters-dateThere-error' : undefined}
+            onChange={(dateThere) => update({ dateThere })}
+          />
+          {thereError && (
+            <p className="filters__error" id="filters-dateThere-error" role="alert">
+              {thereError}
+            </p>
+          )}
+        </div>
+
+        <div className="filters__date">
+          <span className="filters__title" aria-hidden="true">
+            Дата возвращения
+          </span>
+          <DateInput
+            id="filters-dateBack"
+            label="Дата возвращения"
+            variant="filter"
+            min={today}
+            value={value.dateBack}
+            invalid={Boolean(backError)}
+            describedBy={backError ? 'filters-dateBack-error' : undefined}
+            onChange={(dateBack) => update({ dateBack })}
+          />
+          {backError && (
+            <p className="filters__error" id="filters-dateBack-error" role="alert">
+              {backError}
+            </p>
+          )}
+        </div>
       </div>
 
       <ul className="filters__section filters__options">
         {CLASS_OPTIONS.map(({ key, label, icon }) => (
           <SwitchRow
             key={key}
-            id={`${id}-${key}`}
+            id={`filters-${key}`}
             label={label}
             icon={icon}
             checked={value.classes[key]}
-            onChange={(checked) => patch({ classes: { ...value.classes, [key]: checked } })}
+            onChange={(checked) => update({ classes: { ...value.classes, [key]: checked } })}
           />
         ))}
         <SwitchRow
-          id={`${id}-wifi`}
+          id="filters-wifi"
           label="Wi-Fi"
           icon="wifi"
           checked={value.wifi}
-          onChange={(wifi) => patch({ wifi })}
+          onChange={(wifi) => update({ wifi })}
         />
         <SwitchRow
-          id={`${id}-express`}
+          id="filters-express"
           label="Экспресс"
           icon="rocket"
           checked={value.express}
-          onChange={(express) => patch({ express })}
+          onChange={(express) => update({ express })}
         />
       </ul>
 
@@ -205,23 +218,25 @@ export function TrainsFilters(props: TrainsFiltersProps) {
           max={priceBounds[1]}
           step={10}
           value={value.price}
-          onChange={(price) => patch({ price })}
+          onChange={(price) => update({ price })}
         />
       </div>
 
       <Direction
+        id="filters-there"
         label="Туда"
         icon="arrowForward"
         defaultExpanded={expandedDirections}
         value={value.there}
-        onChange={(there) => patch({ there })}
+        onChange={(there) => update({ there })}
       />
       <Direction
+        id="filters-back"
         label="Обратно"
         icon="arrowBack"
         defaultExpanded={expandedDirections}
         value={value.back}
-        onChange={(back) => patch({ back })}
+        onChange={(back) => update({ back })}
       />
     </aside>
   );

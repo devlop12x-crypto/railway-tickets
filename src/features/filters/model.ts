@@ -7,10 +7,8 @@ export interface TimeFilter {
 }
 
 export interface TrainFilters {
-  /** «ДД.ММ.ГГГГ» или пусто */
   dateThere: string;
   dateBack: string;
-  /** Включённый класс — показывать только поезда с таким вагоном; все выключены — без ограничения */
   classes: Record<SeatClass, boolean>;
   wifi: boolean;
   express: boolean;
@@ -37,27 +35,24 @@ export function createFilters(price: Range = PRICE_BOUNDS): TrainFilters {
 
 export type SortKey = 'date' | 'price' | 'duration';
 
-/** «09:52» → 9.87 часа */
-const hours = (time: string) => {
+function toHours(time: string): number {
   const [h = 0, m = 0] = time.split(':').map(Number);
   return h + m / 60;
-};
+}
 
-/** «9 : 42» → 582 минуты */
-const minutes = (duration: string) => {
+function toMinutes(duration: string): number {
   const [h = 0, m = 0] = duration.split(':').map((part) => Number(part.trim()));
   return h * 60 + m;
-};
+}
 
-export const minPrice = (route: TrainRoute) =>
-  Math.min(...route.seats.map((seat) => seat.minPrice));
+export function minPrice(route: TrainRoute): number {
+  return Math.min(...route.seats.map((seat) => seat.minPrice));
+}
 
-const inRange = (value: number, [from, to]: Range) => value >= from && value <= to;
+function inRange(value: number, [from, to]: Range): boolean {
+  return value >= from && value <= to;
+}
 
-/**
- * Отбор направлений по фильтрам. На этапе 4 те же условия уйдут в запрос
- * /routes (have_second_class, price_from, start_departure_hour_from…), а здесь останется модель.
- */
 export function filterRoutes(routes: readonly TrainRoute[], filters: TrainFilters): TrainRoute[] {
   const wanted = (Object.keys(filters.classes) as SeatClass[]).filter(
     (key) => filters.classes[key],
@@ -70,31 +65,29 @@ export function filterRoutes(routes: readonly TrainRoute[], filters: TrainFilter
     if (filters.wifi && !route.amenities.wifi) return false;
     if (filters.express && !route.amenities.express) return false;
     if (!inRange(minPrice(route), filters.price)) return false;
-    if (!inRange(hours(route.there.from.time), filters.there.departure)) return false;
-    if (!inRange(hours(route.there.to.time), filters.there.arrival)) return false;
+    if (!inRange(toHours(route.there.from.time), filters.there.departure)) return false;
+    if (!inRange(toHours(route.there.to.time), filters.there.arrival)) return false;
     if (route.back) {
-      if (!inRange(hours(route.back.from.time), filters.back.departure)) return false;
-      if (!inRange(hours(route.back.to.time), filters.back.arrival)) return false;
+      if (!inRange(toHours(route.back.from.time), filters.back.departure)) return false;
+      if (!inRange(toHours(route.back.to.time), filters.back.arrival)) return false;
     }
     return true;
   });
 }
 
 const SORTERS: Record<SortKey, (route: TrainRoute) => number> = {
-  date: (route) => hours(route.there.from.time),
+  date: (route) => toHours(route.there.from.time),
   price: minPrice,
-  duration: (route) => minutes(route.there.duration),
+  duration: (route) => toMinutes(route.there.duration),
 };
 
 export function sortRoutes(routes: readonly TrainRoute[], key: SortKey): TrainRoute[] {
-  const value = SORTERS[key];
-  return [...routes].sort((a, b) => value(a) - value(b));
+  const getValue = SORTERS[key];
+  return [...routes].sort((a, b) => getValue(a) - getValue(b));
 }
 
-/** Границы шкалы цены по данным: от самой дешёвой до самой дорогой минимальной цены */
 export function priceBounds(routes: readonly TrainRoute[]): Range {
-  const prices = routes.map(minPrice);
-  if (!prices.length) return PRICE_BOUNDS;
+  if (!routes.length) return PRICE_BOUNDS;
   const all = routes.flatMap((route) => route.seats.map((seat) => seat.minPrice));
-  return [Math.min(...prices), Math.max(...all)];
+  return [Math.min(...all), Math.max(...all)];
 }
