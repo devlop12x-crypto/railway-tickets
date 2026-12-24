@@ -1,4 +1,3 @@
-/* Высоты из макета: 268 px в одну сторону, 354 px туда-обратно */
 .train-card {
   display: grid;
   grid-template-columns: 197px minmax(0, 1fr) 283px;
@@ -8,7 +7,6 @@
   box-shadow: 0 2px 2px rgb(0 0 0 / 30%);
 }
 
-/* Поезд: значок, номер, маршрут */
 .train-card__train {
   padding: 57px 12px 20px 26px;
   background: #e4e0e9;
@@ -47,7 +45,6 @@
   color: var(--color-gray);
 }
 
-/* Время отправления и прибытия: туда и, если есть, обратно */
 .train-card_round-trip {
   min-height: 354px;
 }
@@ -110,7 +107,6 @@
   transform: scaleX(-1);
 }
 
-/* Места и цены, отделены пунктиром */
 .train-card__offer {
   display: flex;
   flex-direction: column;
@@ -182,7 +178,6 @@
   box-shadow: none;
 }
 
-/* «Изменить» на странице проверки: контурная 233×39 */
 .train-card__action {
   width: 233px;
   min-height: 39px;

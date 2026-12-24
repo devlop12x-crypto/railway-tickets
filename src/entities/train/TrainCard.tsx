@@ -36,11 +36,8 @@ function Leg({ leg, direction }: { leg: TripLeg; direction: 'there' | 'back' }) 
 
 interface TrainCardProps {
   route: TrainRoute;
-  /** Карточка внутри другой карточки (страница проверки): без своей рамки и тени */
   embedded?: boolean;
-  /** Кнопка справа внизу; по умолчанию «Выбрать места» */
   action?: { label: string; to: string };
-  /** Уровень заголовка с номером поезда: 2 в списке, 3 внутри карточки «Поезд» */
   headingLevel?: 2 | 3;
 }
 
