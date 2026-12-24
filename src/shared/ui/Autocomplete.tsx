@@ -29,8 +29,6 @@ export function Autocomplete({
   className = '',
   children,
 }: AutocompleteProps) {
-
-
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const visible = open && options.length > 0;
@@ -79,66 +77,61 @@ export function Autocomplete({
     }
   };
 
-return (
-  <div className={`autocomplete ${className}`}>
-    <label className="visually-hidden" htmlFor={id}>
-      {label}
-    </label>
-    <div className="autocomplete__control">
-      {ghost && (
-        <span className="autocomplete__ghost" aria-hidden="true">
-          <span className="autocomplete__typed">{value}</span>
-          {ghost}
-        </span>
-      )}
-      <input
-        className="autocomplete__input"
-        id={id}
-        type="text"
-        role="combobox"
-        autoComplete="off"
-        spellCheck={false}
-        placeholder={placeholder}
-        value={value}
-        aria-expanded={visible}
-        aria-controls={listId}
-        aria-invalid={invalid || undefined}
-        aria-describedby={describedBy}
-        onChange={(event) => {
-          onInputChange(event.target.value);
-          setOpen(true);
-          setActive(-1);
-        }}
-        onFocus={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        onKeyDown={handleKeyDown}
-      />
-      {children}
-    </div>
-    {visible && (
-      <ul
-        className="autocomplete__list"
-        role="listbox"
-        aria-label={label}
-        id={listId}
-      >
-        {options.map((option, index) => (
-          <li
-            key={option}
-            className={`autocomplete__option${index === active ? ' autocomplete__option_active' : ''}`}
-            role="option"
-            aria-selected={index === active}
+  return (
+    <div className={`autocomplete ${className}`}>
+      <label className="visually-hidden" htmlFor={id}>
+        {label}
+      </label>
+      <div className="autocomplete__control">
+        {ghost && (
+          <span className="autocomplete__ghost" aria-hidden="true">
+            <span className="autocomplete__typed">{value}</span>
+            {ghost}
+          </span>
+        )}
+        <input
+          className="autocomplete__input"
+          id={id}
+          type="text"
+          role="combobox"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={placeholder}
+          value={value}
+          aria-expanded={visible}
+          aria-controls={listId}
+          aria-invalid={invalid || undefined}
+          aria-describedby={describedBy}
+          onChange={(event) => {
+            onInputChange(event.target.value);
+            setOpen(true);
+            setActive(-1);
+          }}
+          onFocus={() => setOpen(true)}
+          onBlur={() => setOpen(false)}
+          onKeyDown={handleKeyDown}
+        />
+        {children}
+      </div>
+      {visible && (
+        <ul className="autocomplete__list" role="listbox" aria-label={label} id={listId}>
+          {options.map((option, index) => (
+            <li
+              key={option}
+              className={`autocomplete__option${index === active ? ' autocomplete__option_active' : ''}`}
+              role="option"
+              aria-selected={index === active}
 
-            onMouseDown={(event) => {
-              event.preventDefault();
-              choose(option);
-            }}
-          >
-            {option}
-          </li>
-        ))}
-      </ul>
-    )}
-  </div>
-)
+              onMouseDown={(event) => {
+                event.preventDefault();
+                choose(option);
+              }}
+            >
+              {option}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }

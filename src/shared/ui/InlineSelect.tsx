@@ -17,10 +17,12 @@ export function InlineSelect<T extends string>({
   options,
   onChange,
 }: InlineSelectProps<T>) {
-
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value) ?? options[0];
-  const handleSelect = (nextValue: T) => { onChange(nextValue); setOpen(false); };
+  const handleSelect = (nextValue: T) => {
+    onChange(nextValue);
+    setOpen(false);
+  };
 
   return (
     <span className="inline-select">

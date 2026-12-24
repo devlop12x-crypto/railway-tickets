@@ -9,13 +9,12 @@ interface RangeSliderProps {
   step?: number;
   value: Range;
   onChange: (value: Range) => void;
-  
+
   label: string;
   format?: (value: number) => string;
-  
+
   size: 'price' | 'time';
 }
-
 
 export function RangeSlider({
   min,
@@ -27,7 +26,6 @@ export function RangeSlider({
   format = String,
   size,
 }: RangeSliderProps) {
-  
   const [from, to] = value;
   const fromPercent = ((from - min) / (max - min)) * 100;
   const toPercent = ((to - min) / (max - min)) * 100;
