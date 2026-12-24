@@ -1,4 +1,3 @@
-/* Размеры по «экспликации»: 352px, шапка 67px, тень 0 4px 4px */
 .calendar {
   width: 352px;
   max-width: calc(100vw - 32px);
@@ -25,7 +24,6 @@
   line-height: 1;
 }
 
-/* Стрелки — треугольники 6×8 */
 .calendar__nav {
   width: 24px;
   height: 24px;

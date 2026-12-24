@@ -13,20 +13,17 @@ import './Calendar.css';
 interface CalendarProps {
   value: Date | null;
   onSelect: (date: Date) => void;
-  /** Раньше этой даты выбрать нельзя (по умолчанию — без ограничения) */
   min?: Date | undefined;
 }
 
-/**
- * Календарь по «экспликации»: месяц со стрелками, неделя с понедельника,
- * воскресенья жирные, прошедшие дни недоступны, выбранный — в оранжевой рамке.
- */
+const WEEKDAYS = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'];
+
 export function Calendar({ value, onSelect, min }: CalendarProps) {
-  const [month, setMonth] = useState(() => addMonths(value ?? min ?? new Date(), 0));
+  const [month, setMonth] = useState(addMonths(value ?? min ?? new Date(), 0));
   const today = startOfDay(new Date());
-  // Листать в прошлое до месяца с минимальной датой
   const canGoBack = !min || compareDays(addMonths(month, -1), addMonths(min, 0)) >= 0;
   const showYear = month.getFullYear() !== today.getFullYear();
+  const weeks = monthGrid(month);
 
   return (
     <div className="calendar">
@@ -53,7 +50,7 @@ export function Calendar({ value, onSelect, min }: CalendarProps) {
       <table className="calendar__grid">
         <thead className="visually-hidden">
           <tr>
-            {['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'].map((day) => (
+            {WEEKDAYS.map((day) => (
               <th key={day} scope="col">
                 {day}
               </th>
@@ -61,7 +58,7 @@ export function Calendar({ value, onSelect, min }: CalendarProps) {
           </tr>
         </thead>
         <tbody>
-          {monthGrid(month).map((week) => (
+          {weeks.map((week) => (
             <tr key={week[0]?.date.toISOString()}>
               {week.map(({ date, outside }) => {
                 const disabled = outside || (min !== undefined && compareDays(date, min) < 0);
