@@ -1,27 +1,24 @@
-import { useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useRef, useState, type SubmitEvent } from 'react';
 import { maskPhone, type FieldError } from '../../shared/lib/validation';
-import {
-  PAYMENT_FIELDS,
-  validatePayment,
-  type PaymentField,
-  type PaymentMethod,
-  type PaymentValues,
-} from './model';
+import { PAYMENT_FIELDS, validatePayment, type PaymentField, type PaymentValues } from './model';
 import './PaymentForm.css';
 
 interface PaymentFormProps {
-  /** id формы: кнопка «Купить билеты» стоит вне карточки и отправляет её через form= */
   id: string;
   value: PaymentValues;
   onChange: (next: PaymentValues) => void;
-  /** Вызывается, только когда всё заполнено верно */
   onSubmit: (values: PaymentValues) => void;
 }
 
-const PERSON = [
-  ['lastName', 'Фамилия', 'family-name'],
-  ['firstName', 'Имя', 'given-name'],
-  ['patronymic', 'Отчество', 'additional-name'],
+const PERSON_FIELDS = [
+  { name: 'lastName', label: 'Фамилия', autoComplete: 'family-name' },
+  { name: 'firstName', label: 'Имя', autoComplete: 'given-name' },
+  { name: 'patronymic', label: 'Отчество', autoComplete: 'additional-name' },
+] as const;
+
+const PAYMENT_METHODS = [
+  { value: 'online', label: 'Онлайн' },
+  { value: 'cash', label: 'Наличными' },
 ] as const;
 
 const ONLINE_SYSTEMS = ['Банковской картой', 'PayPal', 'Visa QIWI Wallet'];
@@ -39,33 +36,42 @@ function ErrorText({ id, error }: { id: string; error: FieldError }) {
   );
 }
 
-/**
- * Персональные данные покупателя и способ оплаты.
- * Ошибка поля видна после ухода из него или после попытки купить.
- */
 export function PaymentForm({ id, value, onChange, onSubmit }: PaymentFormProps) {
-  const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const [touched, setTouched] = useState<ReadonlySet<PaymentField>>(new Set());
   const [submitted, setSubmitted] = useState(false);
+
   const errors = validatePayment(value);
-  const shown = (field: PaymentField) =>
-    submitted || touched.has(field) ? errors[field] : undefined;
-  const fieldId = (field: PaymentField) => `${uid}-${field}`;
-  const errorId = (field: PaymentField) => `${uid}-${field}-error`;
 
-  const touch = (field: PaymentField) => () => setTouched((prev) => new Set(prev).add(field));
-  const set =
-    (field: Exclude<PaymentField, 'method'>, mask?: (text: string) => string) =>
-    (event: ChangeEvent<HTMLInputElement>) =>
-      onChange({ ...value, [field]: mask ? mask(event.target.value) : event.target.value });
-  const a11y = (field: PaymentField) => ({
-    'aria-invalid': shown(field) ? true : undefined,
-    'aria-describedby': shown(field) ? errorId(field) : undefined,
-  });
-  const inputClass = (field: PaymentField) => `input${shown(field) ? ' input_invalid' : ''}`;
+  function fieldId(field: PaymentField) {
+    return `${id}-${field}`;
+  }
 
-  const submit = (event: FormEvent) => {
+  function errorId(field: PaymentField) {
+    return `${id}-${field}-error`;
+  }
+
+  function shownError(field: PaymentField) {
+    return submitted || touched.has(field) ? errors[field] : undefined;
+  }
+
+  function markTouched(field: PaymentField) {
+    setTouched((prev) => new Set(prev).add(field));
+  }
+
+  function invalidProps(field: PaymentField) {
+    const invalid = Boolean(shownError(field));
+    return {
+      'aria-invalid': invalid ? true : undefined,
+      'aria-describedby': invalid ? errorId(field) : undefined,
+    };
+  }
+
+  function inputClass(field: PaymentField) {
+    return `input${shownError(field) ? ' input_invalid' : ''}`;
+  }
+
+  function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitted(true);
     const first = PAYMENT_FIELDS.find((field) => errors[field]);
@@ -73,76 +79,84 @@ export function PaymentForm({ id, value, onChange, onSubmit }: PaymentFormProps)
       onSubmit(value);
       return;
     }
-    formRef.current?.querySelector<HTMLElement>(`#${CSS.escape(fieldId(first))}`)?.focus();
-  };
+    formRef.current?.querySelector<HTMLElement>(`#${fieldId(first)}`)?.focus();
+  }
 
-  const textField = (
-    field: 'phone' | 'email',
-    label: string,
-    props: { type: string; autoComplete: string; placeholder: string; inputMode?: 'tel' },
-    mask?: (text: string) => string,
-  ) => {
-    const error = shown(field);
-    return (
-      <div className="field payment__contact">
-        <label className="field__label field__label_strong" htmlFor={fieldId(field)}>
-          {label}
-        </label>
-        <input
-          className={inputClass(field)}
-          id={fieldId(field)}
-          {...props}
-          value={value[field]}
-          onChange={set(field, mask)}
-          onBlur={touch(field)}
-          {...a11y(field)}
-        />
-        {error && <ErrorText id={errorId(field)} error={error} />}
-      </div>
-    );
-  };
-
-  const methodError = shown('method');
+  const phoneError = shownError('phone');
+  const emailError = shownError('email');
+  const methodError = shownError('method');
 
   return (
-    <form className="order-card payment-form" id={id} ref={formRef} noValidate onSubmit={submit}>
+    <form
+      className="order-card payment-form"
+      id={id}
+      ref={formRef}
+      noValidate
+      onSubmit={handleSubmit}
+    >
       <header className="order-card__head order-card__head_plain">
         <h2 className="order-card__title">Персональные данные</h2>
       </header>
       <div className="order-card__section payment__personal">
         <div className="payment__names">
-          {PERSON.map(([field, label, autoComplete]) => {
-            const error = shown(field);
+          {PERSON_FIELDS.map(({ name, label, autoComplete }) => {
+            const error = shownError(name);
             return (
-              <div key={field} className="field">
-                <label className="field__label field__label_strong" htmlFor={fieldId(field)}>
+              <div key={name} className="field">
+                <label className="field__label field__label_strong" htmlFor={fieldId(name)}>
                   {label}
                 </label>
                 <input
-                  className={inputClass(field)}
-                  id={fieldId(field)}
+                  className={inputClass(name)}
+                  id={fieldId(name)}
                   autoComplete={autoComplete}
-                  value={value[field]}
-                  onChange={set(field)}
-                  onBlur={touch(field)}
-                  {...a11y(field)}
+                  value={value[name]}
+                  onChange={(event) => onChange({ ...value, [name]: event.target.value })}
+                  onBlur={() => markTouched(name)}
+                  {...invalidProps(name)}
                 />
-                {error && <ErrorText id={errorId(field)} error={error} />}
+                {error && <ErrorText id={errorId(name)} error={error} />}
               </div>
             );
           })}
         </div>
-        {textField(
-          'phone',
-          'Контактный телефон',
-          { type: 'tel', autoComplete: 'tel', placeholder: '+7 ___ ___ __ __', inputMode: 'tel' },
-          maskPhone,
-        )}
-        {textField('email', 'E-mail', {
-          type: 'email',
-          autoComplete: 'email',
-          placeholder: 'inbox@gmail.ru',
-        })}
+
+        <div className="field payment__contact">
+          <label className="field__label field__label_strong" htmlFor={fieldId('phone')}>
+            Контактный телефон
+          </label>
+          <input
+            className={inputClass('phone')}
+            id={fieldId('phone')}
+            type="tel"
+            autoComplete="tel"
+            placeholder="+7 ___ ___ __ __"
+            inputMode="tel"
+            value={value.phone}
+            onChange={(event) => onChange({ ...value, phone: maskPhone(event.target.value) })}
+            onBlur={() => markTouched('phone')}
+            {...invalidProps('phone')}
+          />
+          {phoneError && <ErrorText id={errorId('phone')} error={phoneError} />}
+        </div>
+
+        <div className="field payment__contact">
+          <label className="field__label field__label_strong" htmlFor={fieldId('email')}>
+            E-mail
+          </label>
+          <input
+            className={inputClass('email')}
+            id={fieldId('email')}
+            type="email"
+            autoComplete="email"
+            placeholder="inbox@gmail.ru"
+            value={value.email}
+            onChange={(event) => onChange({ ...value, email: event.target.value })}
+            onBlur={() => markTouched('email')}
+            {...invalidProps('email')}
+          />
+          {emailError && <ErrorText id={errorId('email')} error={emailError} />}
+        </div>
       </div>
 
       <header className="order-card__head order-card__head_plain payment__method-head">
@@ -153,12 +167,7 @@ export function PaymentForm({ id, value, onChange, onSubmit }: PaymentFormProps)
         aria-describedby={methodError ? errorId('method') : undefined}
       >
         <legend className="visually-hidden">Способ оплаты</legend>
-        {(
-          [
-            ['online', 'Онлайн'],
-            ['cash', 'Наличными'],
-          ] as const
-        ).map(([method, label]) => (
+        {PAYMENT_METHODS.map(({ value: method, label }) => (
           <div key={method} className={`order-card__section payment__${method}`}>
             <label
               className={`checkbox payment__method${value.method === method ? ' payment__method_checked' : ''}`}
@@ -166,12 +175,11 @@ export function PaymentForm({ id, value, onChange, onSubmit }: PaymentFormProps)
               <input
                 className="checkbox__input"
                 type="radio"
-                // Первой кнопке — id поля, чтобы фокус при ошибке попадал в группу
                 id={method === 'online' ? fieldId('method') : undefined}
-                name={`${uid}-method`}
+                name={`${id}-method`}
                 value={method}
                 checked={value.method === method}
-                onChange={() => onChange({ ...value, method: method as PaymentMethod })}
+                onChange={() => onChange({ ...value, method })}
               />
               {label}
             </label>
