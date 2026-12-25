@@ -10,7 +10,6 @@ import './PaymentPage.css';
 
 const FORM_ID = 'payment-form';
 
-/** Покупатель с макета — Ирина; телефон, почту и способ оплаты вводит пользователь */
 const INITIAL: PaymentValues = {
   lastName: 'Мартынюк',
   firstName: 'Ирина',
@@ -20,7 +19,6 @@ const INITIAL: PaymentValues = {
   method: '',
 };
 
-/** Персональные данные покупателя и способ оплаты. На этапе 4 значения уйдут в заказ */
 export function PaymentPage() {
   const navigate = useNavigate();
   const [values, setValues] = useState(INITIAL);
