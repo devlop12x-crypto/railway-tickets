@@ -24,13 +24,7 @@ function missingText(label: string, state: DirectionSelection) {
   return `${label} — еще ${left} ${plural(left, SEATS_WORDS)}`;
 }
 
-/**
- * Выбор мест туда и обратно. Количество билетов на макете — 2 взрослых и ребёнок туда,
- * 2 взрослых обратно; купе «туда» открыто, как на макете «выбор мест».
- * На этапе 4 выбор уйдёт в общее состояние заказа, а «Далее» передаст его пассажирам.
- */
 export function SeatsPage() {
-  // На этапе 4 изменение фильтров здесь вернёт к выдаче поездов с новыми условиями
   const { filters, setFilters, bounds } = useTrainFilters(MOCK_ROUTES);
   const navigate = useNavigate();
   const [there, setThere] = useState(() =>
@@ -38,10 +32,10 @@ export function SeatsPage() {
   );
   const [back, setBack] = useState(() => createSelection({ adults: 2, children: 0, infants: 0 }));
 
-  const missing = [
-    !isComplete(there) && missingText('туда', there),
-    !isComplete(back) && missingText('обратно', back),
-  ].filter(Boolean);
+  const missing: string[] = [];
+  if (!isComplete(there)) missing.push(missingText('туда', there));
+  if (!isComplete(back)) missing.push(missingText('обратно', back));
+  const hasMissing = missing.length > 0;
 
   return (
     <>
@@ -75,7 +69,7 @@ export function SeatsPage() {
           onChange={setBack}
         />
         <div className="seats__next">
-          {missing.length > 0 && (
+          {hasMissing && (
             <p className="seats__hint" id="seats-missing">
               Выберите места: {missing.join(', ')}
             </p>
@@ -83,8 +77,8 @@ export function SeatsPage() {
           <button
             className="button button_variant_primary seats__next-button"
             type="button"
-            disabled={missing.length > 0}
-            aria-describedby={missing.length > 0 ? 'seats-missing' : undefined}
+            disabled={hasMissing}
+            aria-describedby={hasMissing ? 'seats-missing' : undefined}
             onClick={() => void navigate(ROUTES.passengers)}
           >
             Далее
