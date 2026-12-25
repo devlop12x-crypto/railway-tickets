@@ -14,50 +14,63 @@ import {
 } from '../features/passenger-form/model';
 
 interface PassengerEntry {
-  /** Постоянный ключ: номер «Пассажир N» меняется при удалении, а состояние карточки — нет */
-  key: number;
+  id: number;
   draft: PassengerDraft;
   open: boolean;
 }
 
-let nextKey = 0;
-const entry = (draft: PassengerDraft, open: boolean): PassengerEntry => ({
-  key: (nextKey += 1),
-  draft,
-  open,
-});
+let nextId = 0;
 
-/**
- * Пассажиры. На макете две карточки открыты, третья свёрнута.
- * На этапе 4 список соберётся из количества билетов, выбранного на прошлом шаге.
- */
+function createEntry(draft: PassengerDraft, open: boolean): PassengerEntry {
+  nextId += 1;
+  return { id: nextId, draft, open };
+}
+
 export function PassengersPage() {
   const navigate = useNavigate();
   const [passengers, setPassengers] = useState(() =>
-    MOCK_PASSENGERS.map((draft, index) => entry(draft, index < 2)),
+    MOCK_PASSENGERS.map((draft, index) => createEntry(draft, index < 2)),
   );
 
-  const update = (key: number, patch: Partial<PassengerEntry>) =>
-    setPassengers((list) => list.map((item) => (item.key === key ? { ...item, ...patch } : item)));
+  function handleChange(id: number, draft: PassengerDraft) {
+    setPassengers((list) => list.map((item) => (item.id === id ? { ...item, draft } : item)));
+  }
 
-  /** Заполненную карточку свернуть и открыть следующую */
-  const goNext = (key: number) =>
+  function handleToggle(id: number) {
+    setPassengers((list) =>
+      list.map((item) => (item.id === id ? { ...item, open: !item.open } : item)),
+    );
+  }
+
+  function handleRemove(id: number) {
+    setPassengers((list) => list.filter((item) => item.id !== id));
+  }
+
+  function handleAdd() {
+    setPassengers((list) => [
+      ...list.map((item) => ({ ...item, open: false })),
+      createEntry(createPassenger(), true),
+    ]);
+  }
+
+  function handleNext(id: number) {
     setPassengers((list) => {
-      const position = list.findIndex((item) => item.key === key);
+      const position = list.findIndex((item) => item.id === id);
       return list.map((item, index) => {
         if (index === position) return { ...item, open: false };
         if (index === position + 1) return { ...item, open: true };
         return item;
       });
     });
+  }
 
-  const unfinished = passengers
-    .map((item, index) => ({
-      index: index + 1,
-      valid: !Object.keys(validatePassenger(item.draft)).length,
-    }))
-    .filter(({ valid }) => !valid)
-    .map(({ index }) => `пассажир ${index}`);
+  const unfinished: string[] = [];
+  passengers.forEach((item, index) => {
+    if (Object.keys(validatePassenger(item.draft)).length > 0) {
+      unfinished.push(`пассажир ${index + 1}`);
+    }
+  });
+  const hasUnfinished = unfinished.length > 0;
 
   return (
     <>
@@ -69,32 +82,19 @@ export function PassengersPage() {
         </h1>
         {passengers.map((item, index) => (
           <PassengerCard
-            key={item.key}
+            key={item.id}
             index={index + 1}
             value={item.draft}
             open={item.open}
-            onChange={(draft) => update(item.key, { draft })}
-            onToggle={() => update(item.key, { open: !item.open })}
-            onRemove={
-              passengers.length > 1
-                ? () => setPassengers((list) => list.filter(({ key }) => key !== item.key))
-                : undefined
-            }
-            onNext={() => goNext(item.key)}
+            onChange={(draft) => handleChange(item.id, draft)}
+            onToggle={() => handleToggle(item.id)}
+            onRemove={passengers.length > 1 ? () => handleRemove(item.id) : undefined}
+            onNext={() => handleNext(item.id)}
           />
         ))}
-        {passengers.length < MAX_TICKETS && (
-          <AddPassengerButton
-            onClick={() =>
-              setPassengers((list) => [
-                ...list.map((item) => ({ ...item, open: false })),
-                entry(createPassenger(), true),
-              ])
-            }
-          />
-        )}
+        {passengers.length < MAX_TICKETS && <AddPassengerButton onClick={handleAdd} />}
         <div className="order-next">
-          {unfinished.length > 0 && (
+          {hasUnfinished && (
             <p className="order-next__hint" id="passengers-missing">
               Заполните данные: {unfinished.join(', ')}
             </p>
@@ -102,8 +102,8 @@ export function PassengersPage() {
           <button
             className="button button_variant_primary order-next__button"
             type="button"
-            disabled={unfinished.length > 0}
-            aria-describedby={unfinished.length > 0 ? 'passengers-missing' : undefined}
+            disabled={hasUnfinished}
+            aria-describedby={hasUnfinished ? 'passengers-missing' : undefined}
             onClick={() => void navigate(ROUTES.payment)}
           >
             Далее
