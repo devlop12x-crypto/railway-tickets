@@ -10,7 +10,6 @@ import { PageTitle } from '../shared/ui/PageTitle';
 import { MOCK_TRIP_DETAILS } from '../mocks/order';
 import './SuccessPage.css';
 
-/** Шаги после покупки. Акцентная часть подписи выделена жирным, как в макете */
 const NEXT_STEPS = [
   {
     id: 'email',
@@ -35,16 +34,8 @@ const NEXT_STEPS = [
   },
 ];
 
-const RATING_MAX = 5;
+const RATING_SCORES = [1, 2, 3, 4, 5];
 
-/**
- * Благодарность за заказ. Номер, сумма и имя — пока из макета:
- * настоящие данные заказа придут на этапе 4, оценка заработает на этапе 3.
- */
-/**
- * Оценка сервиса: наведение подсвечивает звёзды до курсора, клик ставит оценку.
- * Отправка оценки — этап 4
- */
 function Rating() {
   const [value, setValue] = useState(0);
   const [hovered, setHovered] = useState(0);
@@ -56,22 +47,19 @@ function Rating() {
         Оценить сервис
       </span>
       <div className="rating__stars" onMouseLeave={() => setHovered(0)}>
-        {Array.from({ length: RATING_MAX }, (_, index) => {
-          const score = index + 1;
-          return (
-            <button
-              key={score}
-              className={`rating__star${score <= shown ? ' rating__star_filled' : ''}`}
-              type="button"
-              aria-label={`Оценка ${score} из ${RATING_MAX}`}
-              aria-pressed={score === value}
-              onMouseEnter={() => setHovered(score)}
-              onClick={() => setValue(score)}
-            >
-              <Icon name={score <= shown ? 'star' : 'starOutline'} size={54} />
-            </button>
-          );
-        })}
+        {RATING_SCORES.map((score) => (
+          <button
+            key={score}
+            className={`rating__star${score <= shown ? ' rating__star_filled' : ''}`}
+            type="button"
+            aria-label={`Оценка ${score} из ${RATING_SCORES.length}`}
+            aria-pressed={score === value}
+            onMouseEnter={() => setHovered(score)}
+            onClick={() => setValue(score)}
+          >
+            <Icon name={score <= shown ? 'star' : 'starOutline'} size={54} />
+          </button>
+        ))}
       </div>
       <span className="rating__thanks" role="status">
         {value > 0 && 'Спасибо за оценку!'}

@@ -1,4 +1,3 @@
-/* Как в макете: фото с непрозрачностью 70% поверх тёмной подложки */
 .success-hero {
   position: relative;
   isolation: isolate;
@@ -9,7 +8,6 @@
 
 .success-hero::before {
   position: absolute;
-  /* Кадрирование макета: 1981×1185, сдвиг −21/−318 при ширине 1920 */
   top: -318px;
   left: -1.1%;
   z-index: -1;
@@ -33,7 +31,6 @@
   background: var(--color-page);
 }
 
-/* Карточка заезжает на фото */
 .success-card {
   position: relative;
   margin-top: -208px;
@@ -89,7 +86,6 @@
   text-align: center;
 }
 
-/* Оранжевый круг с белым кольцом */
 .success-card__step-icon {
   box-sizing: content-box;
   width: 129px;
@@ -171,7 +167,6 @@
   color: var(--color-text-strong);
 }
 
-/* Плашка сама оранжевая: выбранные звёзды — белые залитые */
 .rating__star_filled,
 .rating__star_filled:hover {
   color: var(--color-white);
@@ -182,7 +177,6 @@
   outline-offset: 2px;
 }
 
-/* Место под «Спасибо» занято заранее, чтобы кнопка «на главную» не прыгала */
 .rating__thanks {
   min-width: 170px;
   font-size: 18px;
