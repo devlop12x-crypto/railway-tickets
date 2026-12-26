@@ -2,7 +2,6 @@ import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { ROUTES } from '../shared/config/routes';
 import { PageTitle } from '../shared/ui/PageTitle';
 
-/** Ошибка рендера страницы. Шапка и футер остаются: errorElement висит внутри RootLayout */
 export function ErrorPage() {
   const error = useRouteError();
   const details = isRouteErrorResponse(error) ? `${error.status} ${error.statusText}` : null;
