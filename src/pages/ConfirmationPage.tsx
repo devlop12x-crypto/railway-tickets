@@ -3,15 +3,14 @@ import { ROUTES } from '../shared/config/routes';
 import { formatPrice } from '../shared/lib/formatPrice';
 import { Icon } from '../shared/ui/Icon';
 import { PageTitle } from '../shared/ui/PageTitle';
-import './ConfirmationPage.css';
 import { MOCK_CONFIRM_PASSENGERS, MOCK_TRIP_DETAILS } from '../mocks/order';
-import { TripDetails } from '../features/trip-details/TripDetails';
 import { MOCK_ROUTES } from '../mocks/trains';
+import { TripDetails } from '../features/trip-details/TripDetails';
 import { TrainCard } from '../entities/train/TrainCard';
+import './ConfirmationPage.css';
 
-const [ROUTE] = MOCK_ROUTES;
+const ROUTE = MOCK_ROUTES[0];
 
-/** Проверка заказа: поезд, пассажиры и способ оплаты, у каждого блока — «Изменить» */
 export function ConfirmationPage() {
   return (
     <>

@@ -43,7 +43,6 @@
   text-transform: none;
 }
 
-/* Полоса с поездом */
 .direction__train {
   display: grid;
   grid-template-columns: minmax(0, 240px) minmax(0, 480px) minmax(170px, 1fr);
@@ -154,14 +153,12 @@
   color: var(--color-dark);
 }
 
-/* Пунктир над «Тип вагона» */
 .direction__title_divided {
   margin-top: 49px;
   padding-top: 27px;
   border-top: 1px dashed #c4c4c4;
 }
 
-/* Количество билетов */
 .tickets {
   display: grid;
   grid-template-columns: minmax(0, 317px) minmax(0, 318px) minmax(0, 1fr);
@@ -223,7 +220,6 @@
   color: #000;
 }
 
-/* Тип вагона */
 .coach-types {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 240px));
@@ -271,7 +267,6 @@
   color: var(--color-accent-dark);
 }
 
-/* Вагоны выбранного типа */
 .coaches-bar {
   display: flex;
   align-items: center;
@@ -317,7 +312,6 @@
   color: var(--color-dark);
 }
 
-/* Сведения о вагоне */
 .coach {
   display: grid;
   grid-template-columns: 190px minmax(0, 242px) minmax(0, 200px) minmax(0, 1fr);
@@ -342,7 +336,6 @@
 }
 
 .coach__column {
-  /* 85px на 1920, к 1280 сжимается до ~27px */
   padding: 33px 0 0 clamp(16px, 9vw - 88px, 85px);
 }
 
@@ -432,7 +425,6 @@
   cursor: default;
 }
 
-/* Состояния по «экспликации»: не выбрано, выбрано, включено в стоимость */
 .coach__service_state_on {
   color: #f4f2f6;
   background: rgb(255 168 0 / 79%);
@@ -445,7 +437,6 @@
   border-color: transparent;
 }
 
-/* Услуги нет в вагоне — значок приглушён, нажать нельзя */
 .coach__service_state_none {
   opacity: 0.3;
 }
@@ -465,11 +456,9 @@
 .direction__scheme {
   margin-top: -9px;
   padding-left: 20px;
-  /* На узких экранах схема (921px, как в макете) прокручивается внутри карточки */
   overflow-x: auto;
 }
 
-/* Сколько мест выбрано; при попытке выбрать лишнее — предупреждение */
 .direction__status {
   margin: 24px 38px 24px 20px;
   font-size: 16px;
@@ -480,8 +469,6 @@
 .direction__status_warning {
   color: var(--color-error);
 }
-
-/* Несколько вагонов: блоки разделены пунктиром */
 .coach-block + .coach-block {
   margin-top: 40px;
   padding-top: 32px;
