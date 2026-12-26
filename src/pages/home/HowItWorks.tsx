@@ -18,7 +18,6 @@ export function HowItWorks() {
           <h2 className="section-title" id="how-title">
             Как это работает
           </h2>
-          {/* Подробности о заказе — в блоке «О нас» */}
           <Link className="button button_variant_ghost how__more" to={{ hash: ANCHORS.about }}>
             Узнать больше
           </Link>

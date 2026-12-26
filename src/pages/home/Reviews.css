@@ -42,7 +42,6 @@
   color: var(--color-quote);
 }
 
-/* Кавычки макета: открывающая слева от текста, закрывающая после него */
 .review__text::before,
 .review__text::after {
   font-weight: 700;

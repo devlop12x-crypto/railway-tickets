@@ -19,13 +19,15 @@ const DESIGN_REVIEWS = [
   },
 ];
 
-/** Страниц в слайдере по макету — 5, а отзывов на макете два: до источника данных повторяем их */
-const PAGES = 5;
+const PAGES = [0, 1, 2, 3, 4];
 const PER_PAGE = 2;
-const REVIEWS = Array.from({ length: PAGES * PER_PAGE }, (_, index) => {
-  const review = DESIGN_REVIEWS[index % DESIGN_REVIEWS.length]!;
-  return { ...review, key: `${review.id}-${index}` };
-});
+
+const REVIEWS = PAGES.flatMap((pageIndex) =>
+  DESIGN_REVIEWS.map((review) => ({
+    ...review,
+    id: `${review.id}-${pageIndex}`,
+  })),
+);
 
 export function Reviews() {
   const [page, setPage] = useState(0);
@@ -38,8 +40,8 @@ export function Reviews() {
           Отзывы
         </h2>
         <ul className="reviews__list" aria-live="polite">
-          {visible.map(({ key, name, photo, text }) => (
-            <li key={key} className="review">
+          {visible.map(({ id, name, photo, text }) => (
+            <li key={id} className="review">
               <img className="review__photo" src={photo} alt="" width={206} height={206} />
               <div>
                 <h3 className="review__name">{name}</h3>
@@ -49,14 +51,14 @@ export function Reviews() {
           ))}
         </ul>
         <div className="reviews__pager" role="group" aria-label="Страницы отзывов">
-          {Array.from({ length: PAGES }, (_, index) => (
+          {PAGES.map((pageIndex) => (
             <button
-              key={index}
-              className={`reviews__dot${index === page ? ' reviews__dot_active' : ''}`}
+              key={pageIndex}
+              className={`reviews__dot${pageIndex === page ? ' reviews__dot_active' : ''}`}
               type="button"
-              aria-label={`Страница ${index + 1}`}
-              aria-current={index === page ? 'true' : undefined}
-              onClick={() => setPage(index)}
+              aria-label={`Страница ${pageIndex + 1}`}
+              aria-current={pageIndex === page ? 'true' : undefined}
+              onClick={() => setPage(pageIndex)}
             />
           ))}
         </div>

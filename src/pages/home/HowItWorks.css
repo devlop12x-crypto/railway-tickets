@@ -5,13 +5,11 @@
   overflow: hidden;
   padding-top: 64px;
   color: var(--color-white);
-  /* Как в макете: фото рельсов с непрозрачностью 30% поверх оранжевой заливки */
   background-color: var(--color-how-base);
 }
 
 .how::before {
   position: absolute;
-  /* Кадрирование макета: 1970×1232, сдвиг −29/−127 при ширине 1920 */
   top: -127px;
   left: -1.5%;
   z-index: -1;
@@ -47,7 +45,6 @@
   text-align: center;
 }
 
-/* Белый круг с полупрозрачным кольцом вокруг */
 .how__icon {
   display: grid;
   place-content: center;
