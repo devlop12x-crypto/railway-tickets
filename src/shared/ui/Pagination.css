@@ -4,7 +4,6 @@
   justify-content: flex-end;
 }
 
-/* Состояния по «экспликации»: обычная, наведение (оранжевый контур), текущая */
 .pagination__item {
   display: grid;
   place-content: center;

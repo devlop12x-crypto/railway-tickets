@@ -1,7 +1,3 @@
-/*
- * Полоса шагов на всю ширину. Первый шаг тянется от края экрана до 362 px
- * за левым краем контейнера, остальные — по 361 px, последний занимает остаток.
- */
 .order-steps {
   --edge: max(20px, (100% - var(--container-width)) / 2);
 
@@ -30,11 +26,9 @@
 }
 
 .order-steps__item:first-child {
-  /* % у элемента грида считается от ширины его колонки: (край + 362) − 390 = край − 28 */
   padding-left: calc(100% - 390px);
 }
 
-/* Шеврон-разделитель между шагами */
 .order-steps__item:not(:last-child)::after {
   position: absolute;
   top: 0;
@@ -51,7 +45,6 @@
   background: var(--color-accent);
 }
 
-/* У текущего шага оранжевая стрелка заходит на следующий */
 .order-steps__item_state_current:not(:last-child) {
   clip-path: polygon(0 0, calc(100% - 37px) 0, 100% 50%, calc(100% - 37px) 100%, 0 100%);
 }

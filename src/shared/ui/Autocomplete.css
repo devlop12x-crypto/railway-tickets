@@ -42,7 +42,6 @@
   box-shadow: inset 0 0 0 1px var(--color-error);
 }
 
-/* Серое продолжение подсказки лежит под прозрачным полем ввода */
 .autocomplete__ghost {
   position: absolute;
   inset: 0;
@@ -56,7 +55,6 @@
   visibility: hidden;
 }
 
-/* Список городов по «экспликации»: заглавные 14px на светло-сером, тень */
 .autocomplete__list {
   position: absolute;
   top: calc(100% + 5px);

@@ -12,7 +12,6 @@
   color: var(--color-gray);
 }
 
-/* Рельс 300px; поезд въезжает слева и уезжает вправо */
 .train-loader__track {
   position: relative;
   width: 300px;
@@ -44,7 +43,6 @@
   }
 }
 
-/* Без анимации — поезд просто стоит на рельсе, как на макете */
 @media (prefers-reduced-motion: reduce) {
   .train-loader__train {
     left: 6px;

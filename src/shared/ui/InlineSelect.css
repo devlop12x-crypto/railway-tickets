@@ -22,7 +22,6 @@
   color: var(--color-accent-dark);
 }
 
-/* Список по «экспликации»: белая карточка с тенью под текущим значением */
 .inline-select__list {
   position: absolute;
   top: calc(100% + 4px);
