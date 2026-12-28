@@ -1,9 +1,9 @@
 import './TrainLoader.css';
 
-/** Три вагона и локомотив из макета «экран загрузки» */
-function Train() {
-  const cars = [0, 76, 152];
+const CARS = [0, 76, 152];
+const WINDOWS = [0, 1, 2, 3, 4, 5, 6, 7, 8];
 
+function Train() {
   return (
     <svg
       className="train-loader__train"
@@ -12,14 +12,14 @@ function Train() {
       height="16"
       aria-hidden="true"
     >
-      {cars.map((x) => (
+      {CARS.map((x) => (
         <g key={x}>
           <rect x={x} y="1" width="73" height="13" rx="2" />
-          {Array.from({ length: 9 }, (_, index) => (
+          {WINDOWS.map((windowIndex) => (
             <rect
-              key={index}
+              key={windowIndex}
               className="train-loader__window"
-              x={x + 5 + index * 7.4}
+              x={x + 5 + windowIndex * 7.4}
               y="4"
               width="4"
               height="3"
@@ -37,7 +37,6 @@ function Train() {
   );
 }
 
-/** Анимация поиска: поезд едет по рельсу. Подпись читают скринридеры */
 export function TrainLoader({ label = 'Идет поиск' }: { label?: string }) {
   return (
     <div className="train-loader" role="status" aria-live="polite">

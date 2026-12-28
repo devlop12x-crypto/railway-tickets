@@ -1,8 +1,3 @@
-/**
- * SVG-иконки макета.
- * Material Icons — Apache License 2.0 (@material-design-icons/svg).
- * Иконки брендов — Font Awesome Free 6.7.2, CC BY 4.0 (https://fontawesome.com/license/free).
- */
 export const ICONS = {
   pin: {
     viewBox: '0 0 24 24',
@@ -111,7 +106,6 @@ export const ICONS = {
   },
   chevronLeft: { viewBox: '0 0 24 24', paths: ['M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z'] },
   chevronRight: { viewBox: '0 0 24 24', paths: ['M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'] },
-  /** Знак рубля из макета (SVG из Figma), 16×19 */
   ruble: {
     viewBox: '218 4 16 19',
     paths: [
@@ -130,7 +124,6 @@ export const ICONS = {
       'M7 13c1.66 0 3-1.34 3-3S8.66 7 7 7s-3 1.34-3 3 1.34 3 3 3zm12-6h-8v7H3V5H1v15h2v-3h18v3h2v-9c0-2.21-1.79-4-4-4z',
     ],
   },
-  /** Толстая стрелка «туда» из макета (30×20); «обратно» — она же, отражённая */
   arrowThick: { viewBox: '0 0 30 20', paths: ['M0 6.5h18V0l12 10-12 10v-6.5H0z'] },
   wc: {
     viewBox: '0 0 24 24',
@@ -173,7 +166,6 @@ export const ICONS = {
       'M21 10.78V8c0-1.65-1.35-3-3-3h-4c-.77 0-1.47.3-2 .78-.53-.48-1.23-.78-2-.78H6C4.35 5 3 6.35 3 8v2.78c-.61.55-1 1.34-1 2.22v6h2v-2h16v2h2v-6c0-.88-.39-1.67-1-2.22zM14 7h4c.55 0 1 .45 1 1v2h-6V8c0-.55.45-1 1-1zM5 8c0-.55.45-1 1-1h4c.55 0 1 .45 1 1v2H5V8z',
     ],
   },
-  /** Купе: рамка вагона и две полки (нарисовано по макету) */
   coachCoupe: {
     viewBox: '0 0 50 50',
     paths: [
@@ -185,7 +177,6 @@ export const ICONS = {
       'M31 16h9v25h-9z',
     ],
   },
-  /** Плацкарт: рамка, боковые полки и столик (нарисовано по макету) */
   coachPlatzkart: {
     viewBox: '0 0 50 50',
     paths: [

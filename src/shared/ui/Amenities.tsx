@@ -8,8 +8,7 @@ interface AmenitiesProps {
   className?: string;
 }
 
-/** Значки удобств поезда: Wi-Fi, экспресс, питание */
-export function Amenities({ wifi, express, food, className = '' }: AmenitiesProps) {
+export function Amenities({ wifi, express, food, className }: AmenitiesProps) {
   const items = [
     { on: wifi, icon: 'wifi', label: 'Wi-Fi' },
     { on: express, icon: 'rocket', label: 'Экспресс' },
@@ -17,7 +16,7 @@ export function Amenities({ wifi, express, food, className = '' }: AmenitiesProp
   ] as const;
 
   return (
-    <ul className={`amenities ${className}`} aria-label="Удобства">
+    <ul className={className ? `amenities ${className}` : 'amenities'} aria-label="Удобства">
       {items
         .filter(({ on }) => on)
         .map(({ icon, label }) => (

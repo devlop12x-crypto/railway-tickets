@@ -9,7 +9,6 @@ interface PaginationProps {
   onChange: (page: number) => void;
 }
 
-/** Пагинация по «экспликации»: стрелки, номера и «…» для пропущенных страниц */
 export function Pagination({ current, total, label, onChange }: PaginationProps) {
   if (total <= 1) return null;
 
@@ -24,16 +23,17 @@ export function Pagination({ current, total, label, onChange }: PaginationProps)
       >
         <Icon name="chevronLeft" size={44} />
       </button>
-      {paginationRange(current, total).map((page, index) =>
-        page === 'gap' ? (
-          <span
-            key={`gap-${index}`}
-            className="pagination__item pagination__gap"
-            aria-hidden="true"
-          >
-            …
-          </span>
-        ) : (
+      {paginationRange(current, total).map((page, index) => {
+        if (page === 'gap') {
+          const gapKey = index === 1 ? 'gap-start' : 'gap-end';
+          return (
+            <span key={gapKey} className="pagination__item pagination__gap" aria-hidden="true">
+              …
+            </span>
+          );
+        }
+
+        return (
           <button
             key={page}
             className={`pagination__item${page === current ? ' pagination__item_current' : ''}`}
@@ -44,8 +44,8 @@ export function Pagination({ current, total, label, onChange }: PaginationProps)
           >
             {page}
           </button>
-        ),
-      )}
+        );
+      })}
       <button
         className="pagination__item"
         type="button"
