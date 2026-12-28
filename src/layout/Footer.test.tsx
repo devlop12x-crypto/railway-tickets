@@ -13,7 +13,6 @@ describe('подписка в подвале', () => {
     expect(email).toHaveAccessibleDescription('Укажите e-mail');
 
     await user.type(email, 'inbox@gmail');
-    // Начал исправлять — ошибка ушла
     expect(email).not.toHaveAttribute('aria-invalid');
     await user.click(send);
     expect(email).toHaveAttribute('aria-invalid', 'true');

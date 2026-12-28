@@ -18,7 +18,6 @@ describe('общие правила полей', () => {
     expect(maskPhone('+7 (916) 123-45-67')).toBe('+7 916 123 45 67');
     expect(maskPhone('9161')).toBe('+7 916 1');
     expect(maskPhone('8')).toBe('+7 ');
-    // Стирание префикса очищает поле
     expect(maskPhone('+7')).toBe('');
     expect(maskPhone('+7 916 123 45 678')).toBe('+7 916 123 45 67');
     expect(isPhone('+7 916 123 45 67')).toBe(true);

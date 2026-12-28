@@ -90,7 +90,6 @@ describe('выбор мест: места и сумма', () => {
     let state = toggleCoach(pick(start(), '12', 17), '10');
     state = pick(state, '10', 1);
     expect(toggleCoach(state, '10').seats).toEqual([{ coach: '12', seat: 17 }]);
-    // Последнюю открытую схему скрыть нельзя
     expect(toggleCoach(createSelection(state.counts, 'third', COACHES), '12').shown).toEqual([
       '12',
     ]);

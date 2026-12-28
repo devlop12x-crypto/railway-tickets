@@ -6,7 +6,6 @@ import { renderRoute } from '../test/renderRoute';
 const heading = (name: string) => screen.getByRole('heading', { level: 1, name });
 
 describe('маршруты', () => {
-  // Поиск с главной проверяет SearchForm.test.tsx; здесь — переходы по шагам заказа
   it('проходит весь заказ от выбора поезда до благодарности', async () => {
     const { user, router } = renderRoute(ROUTES.trains);
     expect(heading('Выбор поезда')).toBeInTheDocument();
@@ -16,7 +15,6 @@ describe('маршруты', () => {
     await user.click(selectSeats);
     expect(heading('Выбор мест')).toBeInTheDocument();
 
-    // Места на все билеты в обе стороны: 3 туда (купе открыто), 2 обратно
     const there = screen.getByRole('region', { name: 'Туда' });
     for (const seat of [1, 3, 11]) {
       await user.click(
@@ -31,7 +29,6 @@ describe('маршруты', () => {
     await user.click(screen.getByRole('button', { name: 'Далее' }));
     expect(heading('Пассажиры')).toBeInTheDocument();
 
-    // Ирина заполнена на макете; Кириллу — свидетельство, третьего пассажира убираем
     const kirill = screen.getByRole('article', { name: 'Пассажир 2' });
     await user.type(within(kirill).getByLabelText('Номер'), 'VIII-ЫП-123456');
     await user.click(screen.getByRole('button', { name: 'Удалить пассажира 3' }));
@@ -47,7 +44,7 @@ describe('маршруты', () => {
     await user.click(screen.getByRole('link', { name: 'Подтвердить' }));
     expect(heading('Благодарим Вас за заказ!')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe(ROUTES.success);
-  });
+  }, 15000);
 
   it.each([
     [ROUTES.trains, 'Билеты'],

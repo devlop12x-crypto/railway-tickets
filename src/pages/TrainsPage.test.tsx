@@ -6,7 +6,6 @@ import { ROUTES } from '../shared/config/routes';
 import { renderRoute } from '../test/renderRoute';
 
 const results = () => screen.getByRole('region', { name: 'Выбор поезда' });
-/** Карточки поездов — только прямые пункты списка, без вложенных списков мест */
 const cards = () => [...within(results()).getByRole('list', { name: 'Поезда' }).children];
 const pages = () => screen.getByRole('navigation', { name: 'Страницы результатов' });
 
@@ -30,7 +29,6 @@ describe('выбор поезда', () => {
       'true',
     );
     expect(cards()).toHaveLength(10);
-    // Смена размера возвращает на первую страницу
     expect(within(pages()).getByRole('button', { name: 'Страница 1' })).toHaveAttribute(
       'aria-current',
       'page',

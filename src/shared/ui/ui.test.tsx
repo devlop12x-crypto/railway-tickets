@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -104,10 +104,7 @@ describe('двойной ползунок', () => {
     );
 
     const from = screen.getByRole('slider', { name: 'Стоимость: от' });
-    // fireEvent через нативный сеттер: так React видит изменение значения
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set;
-    setter?.call(from, '6000');
-    from.dispatchEvent(new Event('input', { bubbles: true }));
+    fireEvent.input(from, { target: { value: '6000' } });
     expect(onChange).toHaveBeenLastCalledWith([4500, 4500]);
   });
 });

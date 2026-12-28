@@ -24,7 +24,6 @@ describe('пассажиры', () => {
     expect(number).toHaveAccessibleDescription(/указан некорректно/);
 
     await user.clear(number);
-    // Маска: латиница в верхний регистр, лишние символы не проходят
     await user.type(number, 'viii-ып-123456!');
     expect(number).toHaveValue('VIII-ЫП-123456');
     expect(within(card(2)).getByRole('status')).toHaveTextContent('Готово');
@@ -55,7 +54,6 @@ describe('пассажиры', () => {
       /^Детский билет — для детей до 10 лет/,
     );
 
-    // Взрослый билет подставляет паспорт: серия и номер — только цифры
     await user.selectOptions(within(card(2)).getByLabelText('Тип билета'), 'adult');
     const series = within(card(2)).getByLabelText('Серия');
     await user.type(series, '42a04 5');
@@ -70,7 +68,6 @@ describe('пассажиры', () => {
 
     await user.click(screen.getByRole('button', { name: 'Добавить пассажира' }));
     expect(screen.getAllByRole('article')).toHaveLength(4);
-    // Новая карточка открыта, остальные свёрнуты
     expect(within(card(4)).getByLabelText('Фамилия')).toBeInTheDocument();
     expect(within(card(1)).queryByLabelText('Фамилия')).not.toBeInTheDocument();
 

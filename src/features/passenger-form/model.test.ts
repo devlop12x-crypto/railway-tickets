@@ -65,7 +65,6 @@ describe('проверка пассажира', () => {
     expect(date('31.02.1985')).toBe('Дата рождения указана некорректно');
     expect(date('01.01.2030')).toBe('Такой даты рождения не может быть');
     expect(date('25.01.2006', child)).toMatch(/^Детский билет/);
-    // 10 лет исполнилось вчера — уже взрослый билет; исполнится завтра — ещё детский
     expect(date('19.11.2016', child)).toMatch(/^Детский билет/);
     expect(date('21.11.2016', child)).toBeUndefined();
 
@@ -105,7 +104,6 @@ describe('маски', () => {
     expect(MASKS.series('42 04a5')).toBe('4204');
     expect(MASKS.passportNumber('380-6941')).toBe('380694');
     expect(MASKS.certificate('viii-ып-123456')).toBe('VIII-ЫП-123456');
-    // Русские Х и С в римском числе становятся латинскими
     expect(MASKS.certificate('ХIV СХ 123456')).toBe('XIV СХ 123456');
   });
 });

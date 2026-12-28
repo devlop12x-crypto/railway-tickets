@@ -36,12 +36,10 @@ describe('выбор мест', () => {
     expect(within(there()).getByRole('status')).toHaveTextContent('Выбрано 3 из 3 мест.');
     expect(coachTotal('07')).toHaveTextContent('10 590');
 
-    // Четвёртое место при трёх билетах не выбирается — карточка объясняет почему
     await user.click(seat(there(), 'Место 13, нижнее, свободно'));
     expect(seat(there(), 'Место 13, нижнее, свободно')).toHaveAttribute('aria-pressed', 'false');
     expect(within(there()).getByRole('status')).toHaveTextContent('снимите отметку');
 
-    // Повторный клик снимает выбор
     await user.click(seat(there(), 'Место 1, нижнее, выбрано'));
     expect(within(there()).getByRole('status')).toHaveTextContent('Выбрано 2 из 3 мест.');
   });
@@ -56,10 +54,8 @@ describe('выбор мест', () => {
     }
     await user.selectOptions(adults, '1');
 
-    // Мест стало меньше — последнее выбранное снято
     expect(seat(there(), 'Место 11, нижнее, свободно')).toBeInTheDocument();
     expect(within(there()).getByRole('status')).toHaveTextContent('Выбрано 2 из 2 мест.');
-    // Детей без места не больше, чем взрослых; всего с местом не больше 5
     expect(within(infants).getByRole('option', { name: /— 2$/ })).toBeDisabled();
     expect(within(adults).getByRole('option', { name: /— 5$/ })).toBeDisabled();
     expect(within(adults).getByRole('option', { name: /— 4$/ })).toBeEnabled();
