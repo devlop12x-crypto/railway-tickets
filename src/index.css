@@ -1,8 +1,6 @@
-/* Токены макета (ширина артборда — 1920 px) */
 :root {
   --color-accent: #ffa800;
   --color-accent-light: #ffca62;
-  /* Нажатое состояние мелких текстовых кнопок, тот же оттенок, что у :active основной */
   --color-accent-dark: #e39400;
   --color-icon-warm: #d08a28;
   --color-how-base: #bf7e00;
@@ -13,7 +11,6 @@
   --color-page: #f7f5f9;
   --color-panel: #f4f3f6;
   --color-text-strong: #3e3c41;
-  /* Ошибки и подтверждения: плашки формы пассажира и всплывающие окна */
   --color-error: #ff3d00;
   --color-error-bg: #ffb59e;
   --color-success-bg: #b2f6a1;
@@ -66,7 +63,6 @@ input {
   text-transform: uppercase;
 }
 
-/* Текст только для скринридеров */
 .visually-hidden {
   position: absolute;
   width: 1px;
@@ -79,7 +75,6 @@ input {
   clip-path: inset(50%);
 }
 
-/* Верхний блок страницы: шапка лежит поверх его фона */
 .page-hero {
   padding-top: var(--header-height);
   color: var(--color-white);
@@ -94,7 +89,6 @@ input {
   padding: 4rem 2rem;
 }
 
-/* Страницы без фото сверху: тёмная подложка под прозрачной частью шапки */
 .message-page {
   padding-top: calc(var(--header-height) + 4rem);
   background: linear-gradient(var(--color-dark) var(--header-height), transparent 0);
