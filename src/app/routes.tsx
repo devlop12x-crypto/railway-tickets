@@ -16,13 +16,11 @@ import { ROUTES } from '../shared/config/routes';
 
 const step = (value: OrderStep): RouteHandle => ({ step: value });
 
-/** Дерево маршрутов. Отдельно от роутера, чтобы тесты собирали его на memory-истории */
 export const routes: RouteObject[] = [
   {
     element: <RootLayout />,
     children: [
       {
-        // Беспутевой маршрут с errorElement: при ошибке страницы шапка и футер остаются
         errorElement: <ErrorPage />,
         children: [
           { path: ROUTES.home, element: <HomePage /> },

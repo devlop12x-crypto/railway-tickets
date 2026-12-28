@@ -1,5 +1,3 @@
-// Глобальные стили — первыми: стили компонентов идут после них и могут их уточнять
-// Roboto из npm, без внешнего CDN. Только кириллица и латиница
 import '@fontsource/roboto/cyrillic-100.css';
 import '@fontsource/roboto/latin-100.css';
 import '@fontsource/roboto/cyrillic-300.css';

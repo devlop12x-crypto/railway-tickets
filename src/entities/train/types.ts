@@ -1,9 +1,3 @@
-/**
- * Модель карточки поезда для отображения. На этапе 4 ответ API (/routes)
- * будет приводиться к этой форме, а компоненты останутся прежними.
- */
-
-/** Классы вагонов по API: first — люкс, second — купе, third — плацкарт, fourth — сидячий */
 export type SeatClass = 'first' | 'second' | 'third' | 'fourth';
 
 export const SEAT_CLASS_LABELS: Record<SeatClass, string> = {
@@ -22,18 +16,15 @@ export interface TripPoint {
 export interface TripLeg {
   from: TripPoint;
   to: TripPoint;
-  /** Время в пути, «9 : 42» */
   duration: string;
 }
 
 export interface TrainRoute {
   id: string;
   trainNumber: string;
-  /** Откуда идёт поезд, если раньше города отправления пассажира */
   origin?: string;
   fromCity: string;
   toCity: string;
-  /** Фирменное название поезда, «Мегаполис» */
   trainName?: string;
   there: TripLeg;
   back?: TripLeg;
