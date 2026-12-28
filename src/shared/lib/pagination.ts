@@ -1,12 +1,10 @@
 export type PageItem = number | 'gap';
 
-/**
- * Номера для пагинации: первая, последняя, текущая с соседями, остальное — «…».
- * 10 страниц, текущая 2 → 1 2 3 … 10 (как в «экспликации»).
- */
 export function paginationRange(current: number, total: number, siblings = 1): PageItem[] {
   if (total <= 5 + siblings * 2) {
-    return Array.from({ length: total }, (_, index) => index + 1);
+    const pages: PageItem[] = [];
+    for (let page = 1; page <= total; page += 1) pages.push(page);
+    return pages;
   }
 
   const start = Math.max(2, current - siblings);

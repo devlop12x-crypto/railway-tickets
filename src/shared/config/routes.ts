@@ -1,4 +1,3 @@
-/** Адреса страниц. Все пути — в одном месте: роутер, ссылки и сборка берут их отсюда */
 export const ROUTES = {
   home: '/',
   trains: '/trains',
@@ -7,11 +6,9 @@ export const ROUTES = {
   payment: '/payment',
   confirmation: '/confirmation',
   success: '/success',
-  /** Экран загрузки поиска; на этапе 4 он будет показываться во время запроса направлений */
   loading: '/loading',
 } as const;
 
-/** id секций для якорных ссылок меню */
 export const ANCHORS = {
   about: 'about',
   howItWorks: 'how-it-works',
@@ -24,10 +21,6 @@ type Anchor = (typeof ANCHORS)[keyof typeof ANCHORS];
 export interface NavItem {
   label: string;
   anchor: Anchor;
-  /**
-   * home — секция есть только на главной: ссылка ведёт на /#anchor с любой страницы.
-   * page — блок есть на каждой странице (контакты в футере): ссылка остаётся на текущей.
-   */
   scope: 'home' | 'page';
 }
 
