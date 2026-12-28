@@ -1,7 +1,3 @@
-/**
- * Города с вокзалами — из данных бэкенда диплома (backend/database/data/railway-stations.js).
- * До этапа 4 подсказки берутся отсюда, потом — запросом GET /routes/cities.
- */
 export const MOCK_CITIES: readonly string[] = [
   'Агрыз',
   'Адлер',

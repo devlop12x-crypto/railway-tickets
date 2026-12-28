@@ -1,7 +1,5 @@
 import type { LastTicket, TrainRoute, TripLeg } from '../entities/train/types';
 
-/** Данные с макета: до подключения API (этап 4) страница показывает их */
-
 const MSK_SPB: TripLeg = {
   from: { time: '00:10', city: 'Москва', station: 'Курский вокзал' },
   to: { time: '09:52', city: 'Санкт-Петербург', station: 'Ладожский вокзал' },
@@ -19,19 +17,20 @@ const FULL_SEATS: TrainRoute['seats'] = [
   { seatClass: 'first', count: 15, minPrice: 4950 },
 ];
 
-const route116 = (id: string): TrainRoute => ({
-  id,
-  trainNumber: '116С',
-  origin: 'Адлер',
-  fromCity: 'Москва',
-  toCity: 'Санкт-Петербург',
-  there: MSK_SPB,
-  back: SPB_MSK,
-  seats: FULL_SEATS,
-  amenities: ALL_AMENITIES,
-});
+function route116(id: string): TrainRoute {
+  return {
+    id,
+    trainNumber: '116С',
+    origin: 'Адлер',
+    fromCity: 'Москва',
+    toCity: 'Санкт-Петербург',
+    there: MSK_SPB,
+    back: SPB_MSK,
+    seats: FULL_SEATS,
+    amenities: ALL_AMENITIES,
+  };
+}
 
-/** Первые пять — как на макете */
 const DESIGN_ROUTES: TrainRoute[] = [
   route116('116-1'),
   {
@@ -75,36 +74,46 @@ const DESIGN_ROUTES: TrainRoute[] = [
   route116('116-3'),
 ];
 
-const pad = (value: number) => String(value).padStart(2, '0');
-const at = (minutes: number) => `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
+const TRAIN_LETTERS = ['А', 'М', 'Н', 'С', 'У'];
 
-/**
- * Ещё 15 вариантов для пагинации и сортировки («найдено 20» на макете):
- * детерминированно сдвигаем время, длительность, цены, классы и удобства.
- */
-const VARIANTS: TrainRoute[] = Array.from({ length: 15 }, (_, index) => {
-  const base = DESIGN_ROUTES[index % DESIGN_ROUTES.length] as TrainRoute;
-  const departure = (index * 97 + 60) % (24 * 60);
-  const travel = 7 * 60 + ((index * 41) % 240);
-  const leg = (from: number): TripLeg => ({
+function pad(value: number) {
+  return String(value).padStart(2, '0');
+}
+
+function at(minutes: number) {
+  return `${pad(Math.floor(minutes / 60) % 24)}:${pad(minutes % 60)}`;
+}
+
+function makeLeg(base: TrainRoute, from: number, travel: number): TripLeg {
+  return {
     from: { ...base.there.from, time: at(from) },
     to: { ...base.there.to, time: at(from + travel) },
     duration: `${Math.floor(travel / 60)} : ${pad(travel % 60)}`,
-  });
+  };
+}
+
+const VARIANTS: TrainRoute[] = [];
+
+for (let index = 0; index < 15; index += 1) {
+  const base = DESIGN_ROUTES[index % DESIGN_ROUTES.length];
+  if (!base) continue;
+
+  const departure = (index * 97 + 60) % (24 * 60);
+  const travel = 7 * 60 + ((index * 41) % 240);
   const shift = ((index % 5) - 2) * 230;
 
-  return {
+  VARIANTS.push({
     ...base,
     id: `variant-${index}`,
-    trainNumber: `${100 + index * 7}${['А', 'М', 'Н', 'С', 'У'][index % 5]}`,
-    there: leg(departure),
-    ...(base.back ? { back: leg((departure + 12 * 60) % (24 * 60)) } : {}),
+    trainNumber: `${100 + index * 7}${TRAIN_LETTERS[index % TRAIN_LETTERS.length]}`,
+    there: makeLeg(base, departure, travel),
+    ...(base.back ? { back: makeLeg(base, (departure + 12 * 60) % (24 * 60), travel) } : {}),
     seats: base.seats
       .filter((_seat, seatIndex) => (index + seatIndex) % 4 !== 3)
       .map((seat) => ({ ...seat, minPrice: seat.minPrice + shift })),
     amenities: { wifi: index % 3 !== 0, express: index % 4 === 1, food: index % 2 === 0 },
-  };
-});
+  });
+}
 
 export const MOCK_ROUTES: TrainRoute[] = [...DESIGN_ROUTES, ...VARIANTS];
 

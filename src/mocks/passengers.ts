@@ -1,6 +1,5 @@
 import { createPassenger, type PassengerDraft } from '../features/passenger-form/model';
 
-/** Пассажиры с макетов: Ирина заполнена, у Кирилла не хватает свидетельства, третий пуст */
 export const MOCK_PASSENGERS: PassengerDraft[] = [
   {
     ...createPassenger('adult'),

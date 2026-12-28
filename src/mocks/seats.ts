@@ -1,37 +1,39 @@
 import type { SeatClass, TripLeg } from '../entities/train/types';
 import type { CoachDetails, CoachSet, ServiceId, ServiceOffer } from '../entities/coach/coach';
 
-/** Данные с макетов выбора мест. Настоящие придут из API на этапе 4 */
-
 export const SEATS_LEG: TripLeg = {
   from: { time: '00:10', city: 'Москва', station: 'Курский вокзал' },
   to: { time: '09:52', city: 'Санкт-Петербург', station: 'Ладожский вокзал' },
   duration: '9 : 42',
 };
 
-const services = (
+function services(
   offers: Partial<Record<ServiceId, ServiceOffer>>,
-): Record<ServiceId, ServiceOffer> => ({
-  ac: 'included',
-  wifi: 'none',
-  linens: 150,
-  food: 'none',
-  ...offers,
-});
+): Record<ServiceId, ServiceOffer> {
+  return {
+    ac: 'included',
+    wifi: 'none',
+    linens: 150,
+    food: 'none',
+    ...offers,
+  };
+}
 
-/** Свободные места вагона, которого нет на макетах: каждое третье из всех мест */
-const everyThird = (total: number, shift: number) =>
-  new Set(Array.from({ length: total }, (_, index) => index + 1).filter((n) => n % 3 === shift));
+function everyThird(total: number, shift: number): Set<number> {
+  const seats = new Set<number>();
+  for (let seat = 1; seat <= total; seat += 1) {
+    if (seat % 3 === shift) seats.add(seat);
+  }
+  return seats;
+}
 
-const coach = (
+function coach(
   number: string,
   details: Omit<CoachDetails, 'number' | 'watching'> & { watching?: number },
-): CoachDetails => ({ number, watching: 13, ...details });
+): CoachDetails {
+  return { number, watching: 13, ...details };
+}
 
-/**
- * Вагоны по типам. Первые в каждом списке — с макетов: купе — «выбор мест»,
- * плацкарт — «вариант с несколькими вагонами», люкс и сидячий — свои макеты
- */
 export const COACHES_BY_TYPE: Record<SeatClass, CoachSet> = {
   second: [
     coach('07', {
@@ -99,7 +101,6 @@ export const COACHES_BY_TYPE: Record<SeatClass, CoachSet> = {
   ],
 };
 
-/** Поезд на макете выбора мест */
 export const SEATS_TRAIN = {
   trainNumber: '116С',
   origin: 'Адлер',

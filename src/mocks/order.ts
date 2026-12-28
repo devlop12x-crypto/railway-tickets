@@ -1,6 +1,5 @@
 import type { TripDetailsData } from '../features/trip-details/TripDetails';
 
-/** Детали поездки с макетов пассажиров и оплаты. Настоящие — из заказа на этапе 4 */
 export const MOCK_TRIP_DETAILS: TripDetailsData = {
   there: {
     date: '30.08.2018',
@@ -25,7 +24,6 @@ export const MOCK_TRIP_DETAILS: TripDetailsData = {
   total: 7760,
 };
 
-/** Пассажиры с макета проверки. Настоящие — из формы пассажиров на этапах 3–4 */
 export const MOCK_CONFIRM_PASSENGERS = [
   {
     id: 'irina',
